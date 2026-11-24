@@ -75,6 +75,7 @@ LLM 在执行 Query 时应首先读取本文件定位相关页面。
 - **DeepSpeed**: 加速库适配
 
 ### 5. [[wiki/05_fact/index|事实知识 (Facts)]]
+- [[wiki/05_fact/hccl_sw_hw_principles|Fact: 昇腾 HCCL 集合通信软硬件原理（训练 Debug 与性能调优视角）]]
 - [[wiki/05_fact/ub_protocol_base_spec_2_1|Fact: 灵衢 UB 基础规范 2.1 协议要点（950 训练性能优化与调试视角）]]
 - [[wiki/05_fact/npu_supernode_bandwidth_methodology|Fact: NPU 超节点带宽计算口径与方法论（单向/双向、Scale-Up/Out、busbw/algbw）]]
 - [[wiki/05_fact/ubx_950pr_hardware_specs|Fact: 950PR UBX 机型硬件规格与组网架构（单机16卡、两级UB互连）]]

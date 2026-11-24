@@ -93,6 +93,7 @@ busbw = algbw × 2(N-1)/N         # AllReduce 专用（链路视角，归一化�
 ```
 
 ## 5. 沉淀与关联
+- 关联知识点: [[wiki/05_fact/hccl_sw_hw_principles|昇腾 HCCL 集合通信软硬件原理]]（hccl_test algbw/busbw 判读的原理依据）
 - 关联知识点: [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构]]（含 D2D 带宽口径章节）
 - 关联知识点: [[wiki/06_ascend_stack/references/a5-hardware-specs|A5 硬件规格]]
 - 关联知识点: [[wiki/06_ascend_stack/operations/a5-communication-tuning|A5 通信调优]]

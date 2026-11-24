@@ -53,4 +53,4 @@ contradictions: []
 - `logprobs_diff` 从曾经的 **`0.3001`** 被成功压回 **`0.0480`**，PPL 回归健康值 (`rollout_ppl: 1.1036`, `actor_ppl: 1.1248`)。
 
 ## 5. 沉淀与关联
-- 关联知识点: [[wiki/01_alignment/logpdiff_drift|Logprobs Diff 漂移与对齐误差]]
+- 关联知识点: [[wiki/02_precision/vlm_2b5_logpdiff_drift|Logprobs Diff 漂移与对齐误差]]

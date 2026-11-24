@@ -45,7 +45,7 @@ HCCL 支持以下集合通信操作：
 
 - `HCCL_SOCKET_IFNAME` — 由系统自动检测，手动设置可能导致网卡绑定错误
 - `HCCL_INTRA_ROCE_ENABLE` — 内部 RoCE 通信开关，不应手动干预
-- `HCCL_DISABLE_NHR` — 禁止关闭 NHR（Neighbor Health Ratio）检测
+- `HCCL_DISABLE_NHR` — 禁止手动关闭 NHR（Nonuniform Hierarchical Ring，非均衡层次环）算法开关，关闭后通信算法自适应选择能力受影响
 
 ## 4. 常见错误
 

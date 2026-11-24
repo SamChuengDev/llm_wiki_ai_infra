@@ -84,6 +84,7 @@ contradictions: []
 ```
 
 ## 5. 沉淀与关联
+- 关联知识点: [[wiki/05_fact/hccl_sw_hw_principles|昇腾 HCCL 集合通信软硬件原理]]（UBX 组网上的 HCCL 通信机制）
 - 关联知识点: [[wiki/05_fact/npu_supernode_bandwidth_methodology|NPU 超节点带宽计算口径与方法论]]
 - 关联知识点: [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构]]
 - 关联知识点: [[wiki/06_ascend_stack/references/a5-hardware-specs|A5 硬件规格]]

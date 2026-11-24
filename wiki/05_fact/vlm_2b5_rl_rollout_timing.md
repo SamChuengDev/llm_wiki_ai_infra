@@ -32,4 +32,4 @@ train/rollout/response_length.mean: 1269.67 # 平均生成长度高达 1269 toke
 ```
 
 ## 5. 沉淀与关联
-- 关联知识点: [[wiki/01_architecture/xllm_engine_scheduling.md]]
+- 关联知识点: [[wiki/04_frameworks/xllm_engine_scheduling|xLLM 引擎调度机制]]

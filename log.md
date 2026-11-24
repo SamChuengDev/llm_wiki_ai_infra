@@ -1,3 +1,44 @@
+## [2026-11-24] fix | 死链补页（8 新建 + 2 改链）+ 两处矛盾按源码口径裁决
+- **决策依据**（用户裁决）：矛盾以源码为准；死链能补页则补页。
+- **矛盾裁决 1（AIV 训练适用性）**：`operations/a5-communication-tuning.md:202` 原"EP≥64 时考虑 AIV 模式"改为源码口径——AIV 仅对称拓扑推理、不支持多通信域同配 AIV、训练不优先，并加链接至 hccl_sw_hw_principles。
+- **矛盾裁决 2（HCCL_BUFFSIZE）**：确认为"默认 vs 推荐"不同口径非真矛盾——hccl_sw_hw_principles.md:174 改为"源码默认 200MB 量级；训练脚本常用推荐覆盖值 300MB"，两处口径在权威页显式并存。
+- **补页 8 个**（frontmatter 完整，confidence 按推导程度标 low/medium，source 注明"死链补页，整理自关联页"）：03_tuning/memory_leak_libc_pytorch（libc 碎片化虚假泄漏排查）、02_precision/load_state_dict_persistent_false（persistent=False buffer 踩坑）、04_frameworks/xllm_pydantic_mapping、04_frameworks/veturborpc_unix_socket、04_frameworks/vllm_npu（含 Sharding/VRAM Scheduler 两个子专题）、03_tuning/overflow_handling（NaN/Overflow 排查）、04_frameworks/ray_tuning、04_frameworks/xllm_engine_scheduling。
+- **改链 2 处**：vlm_thinking_parser_logpdiff_spike 的 [[wiki/01_alignment/logpdiff_drift]] 改指既有专页 [[wiki/02_precision/vlm_2b5_logpdiff_drift]]（避免为重复内容新建 01_alignment 分类）；vlm_2b5_rl_rollout_timing 的 [[wiki/01_architecture/xllm_engine_scheduling.md]] 改指新建 [[wiki/04_frameworks/xllm_engine_scheduling]]（消除 .md 后缀异常格式与孤分类）。
+- **index 挂载**：04_frameworks/index 新增 5 链接并将 vllm_npu checkbox 转正式链接；03_tuning/index 新增 2；02_precision/index 新增 2（load_state_dict + overflow_handling checkbox 转正式链接）。三个 index last_updated 刷新为 2026-11-24。
+- **验证**：全库死链复扫 = 0 真死链（余 6 处均为分类 index 的 `- [ ]` 规划占位，属 roadmap 非缺陷）。附带收益：vllm_npu/ray_tuning/xllm_engine_scheduling 等新页含对既有 bugfix/precision 页的回链，部分单向引用转为双向。
+
+## [2026-11-24] lint | health check
+- **扫描**: 88 个 wiki 页面（+ 根 index.md/log.md），脚本化全量校验：死链 / 孤立页 / 交叉引用对称性 / frontmatter / 陈旧；相对链接解析改为逐级祖先目录匹配（修复上次对 06_ascend_stack 39 处相对双链的误判）。
+- **上次修复验证**: 2026-11-20 巡检中声称的 3 项修复经本轮逐项核验**均已落盘**——① `components/hccl.md:48` NHR 释义已改为"Nonuniform Hierarchical Ring 非均衡层次环"；② `hccl_sw_hw_principles` 的 4 个关联页回链已补齐（npu_supernode_bandwidth_methodology:96 / ub_protocol_base_spec_2_1:109 / ubx_950pr_hardware_specs:87 / ascend_a5_nda_nrd_architecture:129），4 对不对称全部闭合，本轮 ASYM 全量清单中 HCCL 页零命中；③ log.md update-fact 条目章节号已改为 4.4。但当时未留 lint 日志条目，本条补记。
+- **死链**: 全量扫描 19 处引用、15 个唯一目标，剔除 2 类非缺陷后剩 10 处真实死链（9 个唯一目标，与上次口径一致）：memory_leak_libc_pytorch / load_state_dict_persistent_false / xllm_pydantic_mapping / veturborpc_unix_socket / logpdiff_drift / vllm_npu / overflow_handling / ray_tuning / xllm_engine_scheduling（带 .md 后缀的异常格式），分布于 8 个内容页。另有 2 类非缺陷：① 4 个分类 index 页的 8 处 `- [ ]` checkbox 规划占位页（hccl_optimization/memory_management/mapping_table/custom_operators/vllm_npu/megatron_npu/alignment_tools/overflow_handling 的 index 行）——属 roadmap 待建页，非意外死链；② `_CONVENTIONS_ascend-llm-wiki.md` 的 `[[wikilinks]]` 为语法示例占位。
+- **孤立页**: 13 个（上次 20，相对链接解析修正后 06_ascend_stack 迁入页大量收敛）——00_bugfix 3 页（cann_aclnngather_zero_length_crash/host_oom_glibc_arena/oom_moe_dispatch）、02_precision 5 页（deepseek_sharding_dummy_load/dsa_uniform_exponential_diff/rmsnorm_eps_mismatch_reward/tokenizer_config_mismatch/vllm_virtual_memory_eviction）、06_ascend_stack 5 页（_CONVENTIONS/a5-kernel-dev/a5-lowprecision-training/a5-lowprecision-apis/a5-kernel-issues）。_CONVENTIONS 为内部规范文档可豁免，余 12 个内容页未被分类 index 或他页引用。
+- **交叉引用对称性**: 全量口径 108 对单向引用，其中分类 index→页面 ~45 对为 hub-spoke 目录正常形态；内容页间 ~63 对多为"关联知识点"单向注记（低优先级风格项）；重点关注的 HCCL 页 4 对已全部闭合（0 命中）。
+- **矛盾**: NHR 释义已修复（上轮）；仍待裁决 2 处——AIV 展开模式训练适用性（a5-communication-tuning"EP≥64 考虑 AIV" vs hccl_sw_hw_principles"AIV 仅对称拓扑推理，源码核查版"）、HCCL_BUFFSIZE 口径（hccl 页"默认 200MB 量级" vs 06_ascend_stack 多页"推荐 300MB"）。
+- **陈旧**: 65 页 active 且 last_updated > 90 天（上次 46，增量来自 06_ascend_stack 22 个 2026-08-05 日期页面于 11-03 跨过阈值；该批页面 11-18 迁移时内容已全量核验，仅日期字段未刷新，实际未复核的历史沉淀页约 43 个，集中在 2026-04~06 的 VLM/RL 系列）。
+- **frontmatter**: wiki 正文页 100% 合规；仅 `_CONVENTIONS_ascend-llm-wiki.md` 无 frontmatter（内部规范文档）；根 index.md 无 frontmatter 为已知遗留。
+- **自动修复**: 0（本轮只读巡检）。
+- **待人工处理**: ① 10 处真死链补页或删链；② 裁决 AIV 训练适用性与 HCCL_BUFFSIZE 两处口径；③ 12 个孤立内容页挂入分类 index；④ ~43 页历史沉淀页批量复核；⑤ 8 个规划占位页是否创建；⑥ _CONVENTIONS/根 index.md 是否补 frontmatter；⑦ 06_ascend_stack 迁入页 last_updated 是否统一刷新为迁移核验日。
+
+## [2026-11-19] lint | health check
+- **扫描**: 90 个 Markdown 文件（根 `index.md`、`log.md` + `wiki/**/*.md` 88 页），7 项检查：死链 / 孤立页 / 交叉引用对称性 / 矛盾 / 陈旧 / frontmatter 完整性 / 新增内容重点核查。
+- **发现**: 9 个死链（另有 1 处目录引用 `[[wiki/06_ascend_stack/]]` 非页面链接、1 处带 `.md` 后缀的异常格式链接 `[[wiki/01_architecture/xllm_engine_scheduling.md]]`）；20 个孤立页（19 个为 06_ascend_stack 迁入页——其内部使用相对格式双链互连（39 处，均有效），实际仅 `_CONVENTIONS_ascend-llm-wiki.md` 无入链；00_bugfix `companion_vit_init_deadlock_and_encode_rejected` 仅被分类 index 引用）；`hccl_sw_hw_principles.md` 出链 4 页（ub_protocol_base_spec_2_1 / npu_supernode_bandwidth_methodology / ubx_950pr_hardware_specs / ascend_a5_nda_nrd_architecture）均无回链，4/4 不对称；1 处明确矛盾——`06_ascend_stack/components/hccl.md` 将 HCCL_DISABLE_NHR 的 NHR 释为"Neighbor Health Ratio 检测"，与 hccl 页面"NHR 非均衡层次环（Nonuniform Hierarchical Ring）算法"冲突；2 处待确认不一致——AIV 展开模式训练适用性（a5-communication-tuning"EP≥64 考虑 AIV" vs hccl 页面"AIV 仅对称拓扑推理"）、HCCL_BUFFSIZE 口径（hccl 页面"默认 200MB 量级" vs 06_ascend_stack 多页"推荐 300MB"）；46 个 `status: active` 且 last_updated 早于 2026-08-21 的陈旧页（多为 2026-04~06 历史沉淀页）；frontmatter 仅根 `index.md`（缺 title/tags/last_updated/source）与 `06_ascend_stack/_CONVENTIONS_ascend-llm-wiki.md`（缺 last_updated/source）不完整，wiki 正文页 100% 合规。
+- **新增内容核查**: `wiki/05_fact/hccl_sw_hw_principles.md` frontmatter 8 字段完整、结构与 05_fact 既有页面同构，出链 4 条全部有效；根 `index.md` 第 5 分类新链接行（第 78 行）有效且与相邻行格式一致；`log.md` 顶部两条 2026-11-19 条目共 3 个双链全部有效（update-fact 条目所述"第 5.2.3 节"的融合机制内容实际位于页面 4.4 节，章节号引用轻微不符）。
+- **自动修复**: 0（本轮只读巡检，未做修复）。
+- **待人工处理**: ① 9 个死链补页或改链（vllm_npu / load_state_dict_persistent_false / overflow_handling / veturborpc_unix_socket / logpdiff_drift / xllm_engine_scheduling / ray_tuning / xllm_pydantic_mapping / memory_leak_libc_pytorch，较 2026-06-03 lint 的 18 个已收敛）；② 修正 components/hccl.md 的 NHR 释义；③ 裁决 AIV 训练适用性与 HCCL_BUFFSIZE 口径两处不一致；④ 是否给 hccl_sw_hw_principles 的 4 个关联页补回链；⑤ 46 个陈旧 active 页是否批量复核；⑥ 06_ascend_stack 39 处相对格式双链是否统一为 `[[wiki/...]]` 全局约定；⑦ 根 index.md 是否补 frontmatter（沿用上次 lint 待决项）。
+
+## [2026-11-19] update-fact | HCCL 页面补充原语语义 + Debug 工具链（对 2026-11-19 ingest 页的增量）
+- **补充点 1**: 第 2 节新增 11 个集合通信原语语义表（Send/Recv/BatchSendRecv/Broadcast/Scatter/Reduce/AllGather/AllReduce/ReduceScatter/AlltoAll/AlltoAllV/AlltoAllVC），含 root 唯一性、数据均分/rank 顺序拼接规则、AlltoAllV 取最慢卡等 debug 判读要点。
+- **补充点 2**: 第 4.4 节补全消息+内存语义融合机制（三种引擎组合模式表、NPUDirect/类 IBGDA、语义选择权交用户环境变量配置）。
+- **补充点 3**: 新增第 7 节 Debug 工具链——诊断 5 步标准顺序（fallback 确认 → op_statistic.csv rank 对比 → 开销来源区分 → 三要素检查 → 单变量调优）、定量记录清单（A5 单向估算 18×56GB/s×util）、hccl_test 基线测试（algbw/busbw 单向口径）、Profiling 拆解（notifywait 占比/free time）、HCCL 环境变量表（HCCL_ALGO/HCCL_OP_EXPANSION_MODE/HCCL_BUFFSIZE/HCCL_CONNECT_TIMEOUT/HCCL_IF_IP）、A5/950 展开模式支持矩阵（AICPU_TS/AIV/CCU_MS/CCU_SCHED + CCU 三类限制辨析，源码核查 6e4d4944d145）。
+- **[update]** `wiki/05_fact/hccl_sw_hw_principles.md` — 素材来源：原帖 + npu-a5-comm 技能参考（algorithms_and_diagnosis.md / modes.md）
+
+## [2026-11-19] ingest-fact | 昇腾 HCCL 集合通信软硬件原理（训练 Debug 与性能调优视角）
+- **来源**: 华为稼先社区帖子《昇腾集合通信HCCL基本软硬件原理》（程祥乐，2025-10-07，20625 浏览/720 收藏）。
+- **提取点 1**: HCCL 全栈架构——3 种通信触发单元（CPU/AICPU/AIV）、3 个数据搬运引擎（SDMA/MTE/RDMA）、2 种承载网络（总线/RoCE）；双 OS（Host CPU + Device CtrlCPU）下发调度；通信四阶段（ranktable/自协商初始化 → socket 建链超时 → Wait-Notify 执行 → 销毁）。
+- **提取点 2**: 传输与同步机制——硬件 notify（寄存器资源有限，几 K Rank fullmesh 建链会耗尽）/内存 flag 软同步；消息语义 SDMA 5-task / RDMA 7-task 流程（RDMA Write task 返回≠数据到达，靠同 QP 保序 + PostDataSignal/PostDataACK 三段同步）；内存语义 AIV+MTE（仅总线互联域，统一编址）；HCCL 严格同步架构 vs NCCL 生产者-消费者异步，小消息时延不友好。
+- **提取点 3**: Debug/调优判据——PP Send/Recv 耗时含 Bubble（hccltest 测 AlltoAll 排查链路）、AlltoAllV 耗时取决于最慢卡（gating 负载不均）、A2 机内 4 卡性能差于 8 卡非 bug（带宽 3/7 vs 数据 3/4）、RS 慢可能是访存瓶颈、HCCL 是第一背锅侠、HCCL_ALGO 算法指定、TP/EP 机内 + PP/DP 机间部署亲和、A3 超节点 DoubleRing/分层算法/AlltoAll SIO 占比理论性能。
+- **[create]** `wiki/05_fact/hccl_sw_hw_principles.md` — 与 [[wiki/05_fact/ub_protocol_base_spec_2_1]]、[[wiki/05_fact/npu_supernode_bandwidth_methodology]]、[[wiki/05_fact/ubx_950pr_hardware_specs]] 交叉关联
+
 ## [2026-11-18] ingest-fact | 灵衢 UB 基础规范 2.1 协议要点（950 训练性能优化与调试视角）
 - **来源**: `UB-Base-Specification-2.1.0-zh-clean.pdf`（584 页全量规范，华为 2026-09 发布 2.1 版）；协议官网 https://www.unifiedbus.com/zh。
 - **提取点 1**: 协议全栈分层要点（物理层 FEC/降速降lane、链路层信用流控/VL/GoBackN、网络层多路径/FECN/死锁避免、传输层 RTP/CTP/UTP/TPG、事务层 ROI/ROT/ROL/UNO、功能层 Load-Store/URMA/URPC、Home-User 内存模型与 UMMU 四级查表）。

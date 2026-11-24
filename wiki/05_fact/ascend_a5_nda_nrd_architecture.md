@@ -126,6 +126,6 @@ submit();                 // 最后一次统一提交
 - 参考资料：NVIDIA GPUDirect RDMA、NVSHMEM Device APIs（IBRC / GDAKI Transport）、NCCL Device-Initiated Communication 与 GIN、DOCA GPUNetIO
 
 ## 5. 沉淀与关联
-
+- 关联知识点: [[wiki/05_fact/hccl_sw_hw_principles|昇腾 HCCL 集合通信软硬件原理]]（RDMA 类通信的 HCCL 软件栈全景）
 - 关联知识点: [[wiki/03_tuning/ascend_a5_nda_submission_tuning|Tuning: NDA 提交模式选择与瓶颈调优]]
 - 关联知识点: [[wiki/03_tuning/ep_zero_sync|Tuning: EP 零冗余权重同步与 Resharding 优化 (ZeroSync)]]

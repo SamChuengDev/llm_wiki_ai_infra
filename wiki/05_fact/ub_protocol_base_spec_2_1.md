@@ -106,6 +106,7 @@ UB（灵衢，UnifiedBus）是华为定义的**面向超节点的互联协议**�
 - 配置空间（CFG0/CFG1 寄存器组）+ Resource Space 提供 Entity 管理接口；UBFM 统一拓扑/路由/地址管理。
 
 ## 5. 沉淀与关联
+- 关联知识点: [[wiki/05_fact/hccl_sw_hw_principles|昇腾 HCCL 集合通信软硬件原理]]（HCCL over UB 的上层软件机制）
 - 关联知识点: [[wiki/05_fact/ubx_950pr_hardware_specs|950PR UBX 机型硬件规格与组网架构]]（UB 协议在 950PR 上的物理承载）
 - 关联知识点: [[wiki/05_fact/npu_supernode_bandwidth_methodology|NPU 超节点带宽计算口径方法论]]（UB 链路带宽标称/实测口径）
 - 关联知识点: [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构与 D2D 带宽口径]]（UB 域拓扑与跨柜互连）

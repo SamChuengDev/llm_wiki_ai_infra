@@ -199,7 +199,7 @@ AllReduce 采用双轴 X-Y 并发：
 2. **EP 通信慢？**
    - EP 通信域 <64 时优先配置 CCU
    - alltoallv 在 AICPU 展开慢，CCU 收益明显
-   - EP≥64 时考虑 AIV 模式
+   - EP≥64 且为对称拓扑**推理**场景可考虑 AIV；注意源码口径约束：AIV 仅支持对称拓扑推理，不支持多通信域同时配 AIV，训练场景不优先（详见 [[wiki/05_fact/hccl_sw_hw_principles|HCCL 软硬件原理]]）
 
 3. **CCU 开启后性能没提升？**
    - 检查是否通信域过大（CCU 对大通信域收益不明显，如 FSDP/CP）
