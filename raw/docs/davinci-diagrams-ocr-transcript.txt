@@ -1,0 +1,666 @@
+﻿===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide13.png =====
+舁 腾 系 列 芯 片 & Davinci 基 本 架 构
+舁 腾 31 0 / 91 0 芯 片 结 构 示 意 图
+A ℃ ore
+Vecto r
+Cube
+Scalar
+LSU
+Cache/Buffer
+AI Core
+FHD Video
+A ℃ PU
+ARM
+PeripheraIs/IO
+lmage COde c
+L2 Buffer/Cache
+System
+Cache/Buffer
+BUS
+DDR/HBM
+》 L2 Buffer VS L2 Cache
+同 一 个 介 质 ， 两 种 使 用 模 式
+Buffer: 程 序 员 可 见 并 可 以
+直 接 读 写 （ 地 址 空 间 和
+DDR/HBM 不 重 合）
+Cache: 作 为 DDR/HBM 高 速
+缓 存 ， 程 序 员 不 可 见
+》 DDR/HBM
+DDR: 普 通 内 存 ， 带 宽 低 / 价
+HBM. High Bandwidth
+Memory, 带 宽 高 / 成 本 高
+Davinci 架 构 指 的 是 A ℃ ore ！
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+Page 12
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide14.png =====
+舁 腾 系 列 芯 片 & Davinci 基 本 架 构 （ 续 ）
+Cube
+s03 尾 r
+Cache/Buffer
+Core
+F H D Vid e 0
+ripherals/lO
+lm C 0 0
+根 据 不 同 的 芯 片 版 本 ，
+ARM
+Svstem
+Cach 蜉 巳 u r
+DDR/H BM
+DaVinci Core
+Buffer LOA
+Buffer LOB
+U nified Buffer (U B)
+Cube
+Scalar
+Buffer
+lnst 上
+Dispatch
+Buffer LOC
+望
+FPI > FP32
+Vector Unit
+S cala r Unit/ AGU/
+Mask Gen
+Davinci CO re 里 的 计 算 、 存
+储 和 带 宽 资 源 有 不 同 的 规 格 ，
+在 本 课 程 中 ， 我 们 主 要 安
+照 舁 腾 310 / 910 来 介 绍
+Cube Queue
+Vector Queue
+MTE Q ueue
+F P32 一 + PI 0
+vent Syn
+B U S
+(L2/H BM /D DR)
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+Page 13
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide15.png =====
+Cube
+DaVi CQre
+Buffer LOA
+C 刂
+日 u 「 LO 日
+U B 」 什 但
+Contro
+(L2fH3M'ODR)
+Cube 支 持 的 数 据 类 型 ：
+LOA TYPE LOB TYPE
+（ 矩 阵 乘 ， 算 力 担 当 ）
+日 u 什 LOC
+Vector Unit
+Scalar Unib' AG 」 /
+Cache
+LOC TYPE
+fp16
+fp32
+uint32
+lnstr_
+Dispatch
+LOA TYPE
+int8/uint8
+int8/uint8
+fp16
+Mask G 引 1
+Cube Queue
+Vector QLI&LI&
+MTE Queue
+LOB TYPE
+int8
+u2
+u2
+ventS
+LOC TYPE
+int32
+int32
+fp16
+Cube: 矩 阵 乘 运 算 单 元 ， 一 拍 完 成 一 个 fpl 6
+的 16 × 16 与 16 × 16 矩 阵 乘 ； （ = A * B; 如 果 是
+int8 输 入 则 一 拍 完 成 1 6 * 32 与 32 * 1 6 矩 阵 乘
+accumulator: 累 加 器 ， 把 当 前 矩 阵 乘 的 结 果 与
+前 次 计 算 的 中 间 结 果 相 加 ， 可 以 用 于 完 成 卷 积
+中 加 bias 操 作 ；
+LOA/LO B/LOC Buffer: LOA 存 储 矩 阵 乘 的 左 矩
+阵 数 据 ， LOB 存 储 矩 阵 乘 的 右 矩 阵 娄 划 居 ， LOC
+存 储 矩 阵 乘 的 结 果 和 中 间 结 果
+A/B DFF: 数 据 寄 存 器 ， 缓 存 当 前 计 算 的 1 6 * 1 6
+左 / 右 子 矩 阵
+Accum DFF: 数 据 寄 存 器 ， 缓 存 当 前 计 算 的
+fp16
+fp16
+uint8
+fp16
+fp16
+uint8
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+16 * 1 6 结 果 矩 阵
+Page 14
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide16.png =====
+Vector （ 向 量 运 算 ， 多 面 手 ）
+DaVinci Co 俺
+过
+Syste
+Contro
+0
+Buffer LOA
+Buffer LOB
+CI nifi 什 〔 CI
+Cache
+Cube
+lnstr_
+Dispatch
+Buffer LOC
+Vector Unit
+Scalar Unib' AGU/
+Mask Gen
+Cube Queue
+Vector QLleLle
+MTE Queue
+entS
+Vector Unit: 向 量 运 算 单 元 ， 覆 盖 各 种 基 本 的 计
+算 类 型 和 许 多 定 制 的 计 算 类 型 ， 主 要 包 括
+FPI 6 / FP32 / int32 刀 nt8 等 数 据 类 型 的 计 算 （ 具 体 指
+令 支 持 的 数 据 类 型 请 参 考 指 令 集 文 档 ） ；
+一 拍 可 以 完 成 两 个 1 28 长 度 fpl 6 类 型 的 向 量 相 加 /
+乘 ， 或 者 64 个 fp32 / int32 类 型 的 向 量 相 加 ／ 乘
+Vector Unit( 续 ） ： 支 持 连 续 或 者 固 定 间 隔 寻 址 ；
+或 者 VA 寄 存 器 寻 址 （ 不 规 则 向 量 运 算 ）
+Unified Buffer(UB) ： 保 存 Vector 运 算 的 源 操 作
+数 和 目 的 操 作 数 ； 一 般 要 求 32 Byte 对 齐 ；
+数 据 从 LOC->UB, 需 要 以 Vector Unit 作 为 中 转 ，
+并 可 以 随 数 据 搬 运 完 成 一 些 RELU / 数 扌 居 格 式 转 换
+(L2fH3M'ODR)
+常 用 的 Vector 指 令 · VADD, VSUB, VMUL, VDIV, VREC,
+VMAX, VMIN, VEXP, VLN, VDIV, VSQRT, VABS, VCADD,
+VRELU, VMADD, VMADDRELU, VMLA, VMULS,
+VCGMAX, VTranspose 等
+RPN 类 专 用 指 令 ： VIOU, VAADD, VRPAC, RPN COR,
+VBSI 6 ， VMS4, VCONCAT, VMERGECH 等
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+等 操 作
+Page 15
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide17.png =====
+Scalar Unit
+Buffer LOA
+Buffer LOB
+（ 标 量 运 算 ， 司 令 部 ）
+DaVinci Co 俺
+Cube
+Buffer LOC
+Vector Unit
+Scala 「 unib' AGU/
+Mask Gen
+U nifi 什 但
+Cache
+S 「
+lnstr
+Dispatch
+Syste
+Contro
+(L2fH3M'ODR)
+Cube Queue
+Vector QLleLle
+MTE Queue
+entS
+ScalarUnit: 负 责 完 成 A ℃ ore 中 的 标 丞 算 ， 功
+能 上 可 以 看 做 一 个 小 CPU ； 完 成 整 个 程 序 的 循 环
+控 制 、 分 支 判 断 、 CUBE/Vector 等 指 令 的 地 址 和
+参 数 计 算 以 及 基 本 的 算 术 运 算 等 。 苧 运 型
+^ 同 版 本 存 ^ 同 ， 其 参 考 应 炳 手 丿
+Unified Buffer or ScaIar Buffer: 晟 腾310 / 910
+Scalar Unit 不 能 直 接 访 问 外 面 的 DDR/HBM, 需 要
+预 留 UB 的 一 部 分 （ 310 ） 或 者 使 用 专 门 的 Sca | ar
+Buffer()1 0） 用 作 Scalar Unit 的 堆 栈 空 间 ；
+GPR: 通 用 寄 存 器 ， 目 前 包 含 32 个 通 用 寄 存 器
+SPR: 专 用 寄 存 器 ， 为 了 寺 指 令 集 一 些 指 令 的 特
+殊 需 要 ， Davinci 设 计 了 许 多 专 用 寄 存 器 ， 比 如 ，
+CoreID, BLOCKID, VA, STATUS, CTRL 等 寄 存
+器 。 具 体 专 用 寄 存 器 的 类 型 和 功 能 请 参 考 指 令 集
+文 档 ；
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+Page 16
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide19.png =====
+MTE/BI U 和 片 上 高 速 存 储 (Buffer)
+DaVinci Co
+日 u 「 LOA
+日 u 「 LO 日
+U nifi 什 但
+C 刂
+日 u 「 LOC
+Vector Unit
+Scalar Unib' AG 」 /
+Mask G 1
+Cache
+ontro
+lnstr_
+Dispatch
+S i Z e
+1 MB
+64KB
+256KB
+256KB
+16KB
+Cube Queue
+Vector QLlaLla
+TE Queu
+取 ， ' 、 切 问 粒
+32B
+512B / 128B
+512B / 1024B
+32B / 2B
+2B
+entSyn
+(L2fH3M'ODR)
+Buffer Name
+L 1 Buffer
+LOA/B Buffer
+LOC Buffer
+Unified Buffer (UB)
+ScaIar Buffer (SB)
+BIU (Bus lnterface Unit): A ℃ ore 的 大 门 " 与
+总 线 交 互 的 接 口 。 A ℃ ore 从 外 部 (L2/DDR/HBM)
+读 取 数 据 的 入 口 以 及 往 外 写 数 据 的 出 口 。 负 责 把
+A ℃ ore 的 读 写 请 求 转 换 为 总 线 上 的 请 求 并 完 成 协 议
+交 互 等 工 作
+MTE(Memory Transfer U n it, 也 被 称 作 LS U (Load
+Sto re Unit)), 负 责 A ℃ ore 内 部 数 据 在 不 同 Buffer 之
+间 的 读 写 管 理 ， 以 及 完 成 一 些 格 式 转 扌 勺 操 作 ， 比
+如 padding, 转 置 ， lmg2Col, 解 压 等 ；
+LI Buffer: A ℃ ore 内 比 较 大 的 一 块 数 据 中 转 区
+(IMB), 可 以 用 来 暂 存 A ℃ ore 需 要 反 复 使 用 的 一 些
+数 据 从 而 减 少 从 总 线 读 写 ， 某 些 MTE 的 娄 划 剧 各 亍
+换 功 能 ， 比 如 丨 mg2co 臊 作 ， 要 求 源 数 据 必 须 亻 立 于
+LI Buffer;
+LOA/LOB/LOC/UB/ScaIar Buffer: 前 面 已 介 绍
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+Page 18
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide20.png =====
+指 令 和 控 制 系 统
+DaMnci Co
+Buffer LOC
+Vector Unit
+Scalar Unib' AG 」 /
+Mask G 引 1
+Queue
+ent SYII
+Queu
+丨 Cache: A ℃ ore 内 部 的 指 +Cache,
+令 预 取 功 能 ；
+Scalar PSQ: Sca | ar 指 令 处 理 队 列 ，
+lnstr Dispatch: 指 令 分 发 模 块
+具 有 指
+Contro
+00c8618
+748e81
+63400d
+4 0 a 0 0 d
+40c00d
+t0d60764
+Cube
+Buffer LOB
+n 币 日 u 什 但
+《 Cache
+ffv1,'DDR)
+and.b64 x4, x6, x3
+Scalar
+auffer
+CUBE/Vector/MTE 指 令 经 过 Scalar PSQ 处 理
+之 后 ， 地 址 、 参 数 等 要 素 都 已 经 配 置 好 ， 之 后
+lnstr Dispatch 单 元 根 据 指 令 的 类 型 ， 将
+C U B E/Vecto r/MT E 指 令 分 别 分 发 到 对 应 的 指
+令 队 列 等 待 相 应 的 执 行 单 元 调 度 执 行 ；
+Cube/Vector/MTE1 /MTE2/MTE3 Queue:
+Cube/Vector/MTEI/MTE2/MTE3 指 令 队 列 ，
+同 一 个 队 列 里 的 指 令 川 页 序 执 行 ； 不 同 队 列 之 间 ，
+mov out tO 11
+[x8], x2, # 0x0 ， # 0x0
+10ad 11 tO 10a 3d ． f16
+set flag.mtel .m 醬 0x0
+wait flag 醬 0x0
+nmad.f162f32
+[ x11 ] ， [xO] ，
+醬 0x0
+[ x14 ] ，
+x26 ， x27 ，
+x25
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+可 以 并 行 执 行 ；
+Page 19
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide21.png =====
+指 令 和 控 制 系 统 （ 续 ）
+DaMnci Co
+Buffer LOA
+Cube
+Buffer LOB
+Unified Buffer 但
+Buffer LOC
+Vector Unit
+Scalar Unib' AG 」 /
+Mask G 引 1
+Scalar
+auffer
+Dispatch
+《 Cache
+《 trO
+Cube Queue
+Vector Queua
+TEQueue
+Eve nt Sync ： 用 于 控 制 不 同 队 列 指 令 他 叫 做
+不 同 指 令 流 水 ） 之 间 的 依 赖 和 同 步 的 模 块
+barrier()
+set_fIag.PlPE dst.PlPE src
+wa it fIag.PlPE dst.PlPE src
+Syste m Control: 系 统 控 制 单 元 ， 外 部 的 Task
+Scheduler 控 制 和 初 始 化 A ℃ ore 的 配 置 接 口 ，
+配 置 比 如 PC ， Pa ra ba se, BlocklD 等 信 息 ，
+具 体 功 能 包 括 ： 引 ock 执 行 控 制 ， Block 执 行 完
+之 后 中 断 和 状 态 申 报 ； 执 行 错 误 状 态 申 报 等 ，
+Contro
+Queue
+Queue
+Queue
+ScaIar
+Dispatch
+unit
+(L2fH3M'ODR)
+ent SYII
+Resa_'rce
+Limit
+served.
+Page 20
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide23.png =====
+Davinci
+LO 64KB ）
+co re 基 本 数 据 通 路
+LI B•ß 嘿 1024 B 、
+DaVinci C 0 俺
+B 」 ffer LOA
+Cube
+B 」 ffer LOB
+U Buffer 但
+Buffer LOC
+Vector Unit
+Scalar Unib' AG 」 /
+Mask Gen
+Contro
+alJS
+（ L2 旧 涯 旧 R }
+Cache
+AICore
+0 山 e
+Scalar
+Cache/8uffer
+Scalar
+lnstr_
+D1spatch
+AICPU
+Cube Queue
+Vector Queue
+WE Que 」
+ent Syn
+L2
+r/Cache
+LOAD—{SRC}—TO-{DST)—Wtype, 然 啡 ll. Xm, “ ， 了 a 0- ，
+LOAD_{SRC}_TO_LO{N}__30tYi*. ． × 0 Xm. “ ，
+℃ v. 」 0J0 」 OST). { ． #CO{V-RELU
+Scalar LD tST { LD•S 月 ． ， 巧 2
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+COre
+F H 0 Video
+a Codec
+Page 22
+PeripheraIs/IO
+Svstem
+BUS
+DDR/HBM
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide24.png =====
+一 个 卷 积 的 典 型 数 据 流
+卷 积 的 计 算 过 程
+Y = act (im2 COI(X) × + bias)v
+* 阝 Col
+0 ， To. 0 对
+GEMU
+2c0 /
+． Col
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+C 司
+Page 23
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide25.png =====
+一 个 卷 积 的 典 型 数 据 流 （ 续 ）
+AI Core 1
+AI Core 0
+Wei*ht 2D 》 03d flow
+MOV RO
+TO {DST}
+DDR/HBM
+MOV RO
+3D load flow
+1 ／ 2 ／ 3
+LOAD {SRC}
+TO [ 0 B 2D
+(ping 卩 on
+LOAD [ 1 TO
+LOA 3D
+MMAD
+CLIBE
+MOV U B
+TO 」 DST}
+MOV OUT
+TO U B
+BRC U B
+LIB
+TO [ 0 〔
+《 Vector
+(ping 卩 0 「 》
+ComPLIte 》
+、 10v [ 0 〔
+TO U B
+1 2 3
+lnitiali7e 《 ℃ /Calculation Parameters
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+声 0 《
+Page 24
+Y a 0m2 （ X ） × 十 bias)•
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide27.png =====
+各 就 各 位 一 多 运 算 单 元 的 并 行 、 同 步 和 等 待
+DaVin 0 Core
+BLfrfer LOC
+V ector unt
+B 凵 LOA
+B 凵 LOB
+《 Cache
+UnifiedBLfrfer (UB)
+ScaIar Unit/ AGU/
+Mask G en
+0 」 Queue
+《 nst 「
+V ector 0 凵 e 凵 e
+0s0
+MTEQueue
+PIPE 类 型
+PIPE S
+PIPE V
+PIPE M
+PIPE MTEI
+PIPE MTE2
+PIPE MTE3
+含 义
+标 量 流 水 线
+向 量 量 流 水 线
+矩 阵 流 水 线
+DMA 氵 夼7k线
+DMA 氵 夼/k线
+DMA 氵 夼7k线
+作 用
+Scalar Pipe execution
+Vector Pipe execution, including writes issued by
+VectorOP to U B U F and memory operations
+between
+LOC and U B U F
+M atrlX Plpe executlon
+LI ->{LOA/LOB, UBUF}
+{DDR/HBM, L2} ->{LI, LOA/B, UBUF}
+UBUF 一 > {DDR/HBM, L2, LI}
+流 水 线 内 部 的 数 据 同 步
+。 同 一 流 水 线 内 部 ， 队 列 内 顺 序 执 行
+。 通 过 barrier 指 令 来 防 止 同 一 流 水 线 内 的 数 据 踩 踏 （ 使 用 最 频 繁 的 是 P 丨 PE 一 V ）
+各 流 水 之 间 的 数 据 同 步 ， 需 要 软 件 通 过 set_flag 和 wait_flag 来 设 置
+。 每 一 组 流 水 线 之 间 都 有 4 个 EVENT ID, 比 如 (PIPE_MTEI, PIPE_M)
+Copyright @ H uawei Technologies （ 0 ． ， Ltd. AII rights reserved.
+Page 26
+孬 HUAWEI
+===== D:\O1培训材料\ForA5Skill\pptx_imgs\slides\slide28.png =====
+各 就 各 位 一 多 运 算 单 元 的 并 行 、 同 步 和 等 待 （ 续 ）
+B 凵 LOA
+B 凵 LOB
+《 Cache
+Cube
+VectO r
+MTE L
+DaVin 0 Core
+UnifiedBLfrfer (UB)
+《 nst 「
+0s0
+Wa tt
+BLfrfer LOC
+V ector unt
+ScaIar Unit/ AGU/
+Mask G en
+0 」 Queue
+V ector 0 凵 e 凵 e
+MTEQueue
+£ 」 旄 GE M M
+Load LO 厶 ／ g 0 」 r d 1
+PIPE 类 型
+PIPE S
+PIPE V
+PIPE M
+PIPE MTEI
+PIPE MTE2
+PIPE MTE3
+同 2
+含 义
+标 量 流 水 线
+向 量 量 流 水 线
+矩 阵 流 水 线
+DMA 氵 夼7k线
+DMA 氵 夼/k线
+DMA 氵 夼7k线
+作 用
+Scalar Pipe execution
+Vector Pipe execution, including writes issued by
+VectorOP to U B U F and memory operations
+between
+LOC and U B U F
+M atrlX Plpe executlon
+LI ->{LOA/LOB, UBUF}
+{GM, L2} 一 > { LI ， LOA/B, UBUF}
+UBUF 一 > {GM, L2, LI}
+V 苣 LIJ 0
+£ 」 0 GE MM 1
+Vector POOling 0
+Load LO A/g 0 」 跹 d 1
+Page 7
+£ 」 GE MM 2
+r LIJ 0 PO•Oling
+LO LO A/g
+StOQ tO 0 0 0
+Copyright @ Ruawei Technologies （ ， Ltd. AII rig hts3reservéd.
+Time
+HUAWEI
+===== D:\O1培训材料\ForA5Skill\llm_wiki_ai_infra\raw\docs\davinci-chip-arch-wiki-fullpage.png =====
+0
+0 在 当 前 类 过 儡
+等 芏 页 （ 台 通 信 知 识 〕
+我 0 的 文 档
+台 通 信 知 识 库
+工 作 台
+知 识 库
+共 享 知 识 库 @
+当 前 知 识 庄 v 输 丿 、 辶 关 字 索
+合 通 信 识 过 ／ 集 合 通 信 知 识 匠 / HCCL / 通 信 模 式 详 解 ／ 芯 片 架 构
+Unified r (LJB)
+0
+Scalar
+Buffer
+lnstr.
+Dispatch
+UBOE
+0
+ube
+Vector
+AO 子
+甲 刀 0
+AO CPU
+管 理 子 系 统
+HISS
+IMU
+M N
+PPU
+&PMC
+甲 刀 0
+@ 0 @ 0 常 见 问 题 0
+合 1 0 0 @ 81
+1 ． D “ id 芯 片 整 体 架 构
+2 ． David [ 架 构 示 意 图
+2 ． 1 Davinci Core 架 构 示
+3 ． Union Die 架 构 示 意
+濱 示
+隻 合 通 信 知 识 地 图
+HCCL
+隻 合 通 信 算 子 筒 介
+HCCL 技 术 洞 淀 一 关 鍵 知 识 一
+通 信 模 式 详 解
+芯 片 架 构
+Aicpu 通 信 模 式 原 理
+CCIJ 通 信 模 式 原 埕
+A 《 V 通 信 模 式 原 埕
+Host DPU"
+HCCL 赖 件 结 构 详 解
+， 通 算 法 解
+， 碎 片 知 识
+HCOMM
+基 础 组 件
+上 层 组 件
+开 发 经 验 总 结
+回 收 站
+Syste
+Ccntrol
+BLIS
+(L2/HBWDDR)
+3 · Union Die 架 构 示 意 图
+闩 1 凵 NK
+PCIE
+P4
+BUS 子 椠统
+TP_A.A
+《 Cache
+nion Di
+UB 子 系 统
+LIM M
+B04
+TP_AA
+SLLCO
+S 《 0E0
+SP_ÅA
+NOC
+SLLCI
+SIOEI
+分 享
+SLLC2
+S 《 0E2
+合 添 加 收 藏
+点 赞 0
+0 内 容 存 疑 点 我
+0
+0
+评 论

@@ -2,7 +2,7 @@
 title: "Tuning: Ascend A5 NDA 提交模式选择与通信瓶颈调优"
 tags: [status/verified, category/comm, hardware/a5]
 last_updated: 2026-11-10
-source: 华为内部社区《AIV 直驱 RDMA 的技术路径与实践》第 5/7/10 节，笔记归档 raw/docs/CANN_SHMEM_NDA_核心要点笔记.md
+source: 社区《AIV 直驱 RDMA 的技术路径与实践》第 5/7/10 节，笔记归档 raw/docs/CANN_SHMEM_NDA_核心要点笔记.md
 confidence: high
 status: active
 open_questions:

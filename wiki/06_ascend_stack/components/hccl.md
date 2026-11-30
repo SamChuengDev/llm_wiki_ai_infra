@@ -39,13 +39,15 @@ HCCL 支持以下集合通信操作：
 | `HCCL_EXEC_TIMEOUT` | `7200` | 执行超时时间（秒），防止大模型训练时超时中断 |
 | `HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO` | `0.75` | 多维度拆分比例，优化多卡通信拓扑 |
 
-### 应避免设置的变量
+### 网卡与内部链路变量（2026-11 按开源仓官方文档校正）
 
-以下变量在 Ascend NPU 环境中不应手动设置，否则可能导致通信异常或性能下降：
+> 旧版本页称以下变量"不应手动设置"——**此口径有误**，已按 cann-hccl 开源仓官方文档校正：
 
-- `HCCL_SOCKET_IFNAME` — 由系统自动检测，手动设置可能导致网卡绑定错误
-- `HCCL_INTRA_ROCE_ENABLE` — 内部 RoCE 通信开关，不应手动干预
-- `HCCL_DISABLE_NHR` — 禁止手动关闭 NHR（Nonuniform Hierarchical Ring，非均衡层次环）算法开关，关闭后通信算法自适应选择能力受影响
+- `HCCL_SOCKET_IFNAME` — 官方 Host 建链网卡选择手段（支持 `eth`/`^eth`/`=eth0`/`^=eth0` 四种语法，取最先匹配）。默认按"docker/lo 以外网卡字典序"自动选择，多网段/容器场景**可能选到不通网卡导致建链失败（EI0015/EI0006）**，此时应显式配置。优先级：`HCCL_IF_IP` > `HCCL_SOCKET_IFNAME` > 自动选择。
+- `HCCL_INTRA_ROCE_ENABLE` — 仅在使用 **LLM-DataDist** 作为集群管理组件的场景生效（A3），非该场景无需配置；A2 仅 Atlas 200T A2 Box16 支持。
+- `HCCL_DISABLE_NHR` — 未出现在开源仓官方文档中，勿使用；控制 Server 间算法请用 `HCCL_ALGO`。
+
+完整环境变量参考（含默认值、取值范围、约束）见 [[../operations/hccl-env-vars-reference|HCCL 环境变量参考]]。
 
 ## 4. 常见错误
 
@@ -65,4 +67,9 @@ HCCL 支持以下集合通信操作：
 
 ## 6. 故障排查
 
-更多 HCCL 相关错误及排查方法，请参见 [[troubleshooting/hccl-errors]]。
+更多 HCCL 相关错误及排查方法，请参见：
+- [[troubleshooting/hccl-errors|HCCL 通信错误排查（RAS/RootInfoDetect 案例）]]
+- [[troubleshooting/hccl-fault-diagnosis-ei|HCCL 故障诊断指南（EI 错误码 + 分阶段排查流程）]] — 开源仓官方 34 篇故障诊断文档全量提炼
+- [[operations/hccl-perf-analysis|HCCL 性能分析与调优方法]] — profiling task 级判读（RDMASend 耗时 ≠ 通信耗时等三条核心规则）
+- [[concepts/hccl-coll-algorithms|HCCL 集合通信算法详解与使用约束]] — 算法原理、约束与算子支持矩阵
+- [[hccl-dayu-comm-behaviors|HCCL 大禹（Dayu）机型通信行为]] — mainboard 0x48 机型识别、NDA 判定、对称内存门禁大禹分支、CCU NHR 大禹优先级（开源仓源码视角）

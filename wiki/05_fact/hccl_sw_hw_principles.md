@@ -1,7 +1,7 @@
 ---
 title: "Fact: 昇腾 HCCL 集合通信软硬件原理（训练 Debug 与性能调优视角）"
 tags: [status/stable, category/fact, hccl, collective-communication, ascend, a2, a3, debug, performance]
-last_updated: 2026-11-19
+last_updated: 2026-11-26
 source: "华为稼先社区《昇腾集合通信HCCL基本软硬件原理》（程祥乐，2025-10-07）；https://jx.huawei.com/community/comgroup/postsDetails?postId=cdfcde41cdc54f8a9e5666ea9e3b6535"
 confidence: high
 status: active
@@ -192,4 +192,10 @@ PyTorch → PTA（Adaptor）→ HCCL API → Host CPU 侧初始化/算子展开�
 - 关联知识点: [[wiki/05_fact/npu_supernode_bandwidth_methodology]]（带宽口径与 algbw/busbw 解读）
 - 关联知识点: [[wiki/05_fact/ubx_950pr_hardware_specs]]（950PR 两级 UB 互连组网）
 - 关联知识点: [[wiki/05_fact/ascend_a5_nda_nrd_architecture]]（A5 NDA 设备直驱 RDMA）
+- 关联知识点: [[wiki/06_ascend_stack/concepts/hccl-coll-algorithms]]（**各算法原理/α-β 耗时模型/使用约束/算子支持矩阵**，开源仓 coll_algo_intro+constraints 全量提炼）
+- 关联知识点: [[wiki/06_ascend_stack/operations/hccl-env-vars-reference]]（**环境变量全量参考**：默认值/取值范围/HCCL_ALGO 950 执行器语法与支持度矩阵，开源仓 hccl_env 31 篇提炼）
+- 关联知识点: [[wiki/06_ascend_stack/operations/hccl-perf-analysis]]（**性能分析**：task 级判读三规则/快慢卡/拥塞丢包 roce_new_pkt_rty_num，开源仓 perf_analysis 提炼）
+- 关联知识点: [[wiki/06_ascend_stack/troubleshooting/hccl-fault-diagnosis-ei]]（**故障诊断**：EI0001~EI0020 错误码与分阶段排查流程，开源仓 fault_diagnosis 34 篇提炼）
 - 参考文档: https://www.hiascend.com/zh/developer/techArticles/20241111-1 、https://gitee.com/ascend/cann-hccl
+
+> 2026-11-26 补充：本文第 5 节算法表为选择速查，各算法完整耗时公式、约束（AI CPU 并发图数 ≤6、910 单 Server 卡数 1/2/4/8 等）与 950 专属 Mesh 变体见 [[wiki/06_ascend_stack/concepts/hccl-coll-algorithms]]；第 7.5 节环境变量表的逐变量精确口径（默认值/生效规则）见 [[wiki/06_ascend_stack/operations/hccl-env-vars-reference]]。

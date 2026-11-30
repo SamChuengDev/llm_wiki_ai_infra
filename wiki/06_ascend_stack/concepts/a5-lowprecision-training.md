@@ -318,3 +318,9 @@ HiF8 的大动态范围使 **interval > 1 的 Delayed Scaling** 成为可能：
 - Ascend950 低 bit 能力汇总（外发）.pptx（作者：刘波、李艇，2026.07.10）
 - 训练全场景方案.pptx（作者：王铭震）
 - OCP MicroScaling Formats 标准：https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf
+
+## 关联知识点
+
+- [[../references/a5-lowprecision-apis|A5 低精度算子 API 与性能数据]]（本页格式的 API 落地与实测）
+- [[fp8-training|FP8 训练原理与显存优化]]（FP8 训练侧的原理与显存策略）
+- [[../concepts/mx-quantization|MX 量化格式]]（MicroScaling 量化原理）

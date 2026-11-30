@@ -1,6 +1,6 @@
 # CANN SHMEM NDA 技术系列（上 + 下）核心要点笔记
 
-> 来源：华为内部社区（jx.huawei.com）
+> 来源：社区（jx.huawei.com）
 > - 上篇：《Ascend 950 代际，从数据直达到设备直驱》— 设计动机、产品架构与 AI 场景（postId=7ae3329c7f6540fe8c473135a1e7835a）
 > - 下篇：《AIV 直驱 RDMA 的技术路径与实践》— 关键机制、接口与编程实践（postId=329b4d3242654b3aab5284ce473b4086）
 > 代码仓：https://gitcode.com/cann/shmem ｜ 性能数据归档：https://gitcode.com/cann/shmem/wiki/Perftest.md

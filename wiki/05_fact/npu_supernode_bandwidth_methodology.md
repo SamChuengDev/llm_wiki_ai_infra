@@ -1,12 +1,12 @@
 ---
 title: "Fact: NPU 超节点带宽计算口径与方法论（单向/双向、Scale-Up/Out、busbw/algbw）"
 tags: [status/stable, category/fact, topic/bandwidth, topic/supernode, topic/hccl]
-last_updated: 2026-11-18
-source: [大禹 64/128 卡方案材料推导（2026-11-17/18 会话），沉淀于 raw/docs/2026-11-17-950dt-dayu-64-128card.md]
+last_updated: 2026-11-30
+source: [大禹 64/128 卡方案材料推导（2026-11-17/18 会话），沉淀于 raw/docs/2026-11-17-950dt-dayu-64-128card.md; 950DT大禹硬件方案介绍-V0.2.pptx（2026-11-30 校准 128 卡口径）]
 confidence: high
 status: active
 open_questions:
-  - 384 个 800G 光模块是单柜还是整系统 BOM 口径，影响跨柜带宽精确值
+  - 128 卡柜间灵衢 800G AOC 128 个/柜与 8×64=512 柜间口的对应关系待方案方确认（可能仅半数口承载跨柜流量）
   - 1825 网卡与 NPU 的具体绑定关系（每卡服务 2 NPU 为图面推断）
 contradictions: []
 ---
@@ -63,21 +63,21 @@ busbw = algbw × 2(N-1)/N         # AllReduce 专用（链路视角，归一化�
 
 | 通道 | 路径 | 单向带宽 | 双向带宽 |
 |---|---|---|---|
-| 柜内 Scale-Up（UB CLOS） | NPU 12 口 × 400G → 总线节点 | 600 GB/s/卡 | 1.2 TB/s/卡 |
-| 跨柜（128 卡双柜） | 总线节点间剩余 768 口 | 300~600 GB/s/卡（BOM 口径待确认） | 600 GB/s~1.2 TB/s/卡 |
+| 柜内 Scale-Up（UB CLOS，64 卡） | NPU 12 口 × 400G → 总线节点 | 600 GB/s/卡 | 1.2 TB/s/卡 |
+| 128 卡并柜全互联（V0.2 口径） | NPU 8 口 × 400G，超节点内无收敛 | 400 GB/s/卡 | 800 GB/s/卡 |
 | 跨超节点 Scale-Out | 每计算节点 2×1825 UB→RoCE 400G 网卡 | 100 GB/s/节点（25 GB/s/NPU 均摊） | 200 GB/s/节点（50 GB/s/NPU） |
 
-- **收敛比 Scale-Up:Scale-Out ≈ 12:1**（600:50 单向均摊），决定并行策略：TP/EP 大流量关在 UB 域内，跨超节点只走 PP/DP/数据加载；
+- **收敛比 Scale-Up:Scale-Out ≈ 12:1（64 卡）/ 8:1（128 卡）**（600:50 / 400:50 单向均摊），决定并行策略：TP/EP 大流量关在 UB 域内，跨超节点只走 PP/DP/数据加载；
 - 1825（推断为 Hi1825 系 UB→RoCE 400G 网卡）是 **UB 域 → 以太网域的边界转换点**，同时经 PCIe 5.0 服务主机侧，主机流量会挤占同一出口；
-- 跨柜带宽来自总线端口差额：128 卡方案 12×128=1536 口 vs NPU 768 口，差额 768 口即柜间通道（64 卡方案 6×128=768 恰好用完无跨柜余量）。
+- 柜间通道（V0.2 口径）：每柜 8 个总线节点各 128 口拆 64 柜内 + 64 柜间，柜间经灵衢 800G AOC 互联（128 个/柜）；64 卡方案 6×128=768 口恰好用完无跨柜余量。
 
 ### 2.3 端口数交叉校验法
 
-无收敛 CLOS 的验证：**NPU 侧端口总数 = 总线节点侧端口总数**（64×12 = 6×128 = 768）。带宽推导后务必做此校验，防止 BOM 表理解偏差。
+无收敛 CLOS 的验证：**NPU 侧端口总数 = 总线节点侧承担该范围的端口总数**（64 卡：64×12 = 6×128 = 768；128 卡柜内：64×8 = 8×64 = 512/柜）。带宽推导后务必做此校验，防止 BOM 表理解偏差。
 
 ## 3. 应用场景与约束 (Constraints)
 
-- 通信时间估算必须用**单向**值：柜内 600 GB/s、跨超节点 25 GB/s（NPU 均摊）或 100 GB/s（节点聚合）；
+- 通信时间估算必须用**单向**值：柜内 600 GB/s（64 卡）/ 128 卡全互联 400 GB/s、跨超节点 25 GB/s（NPU 均摊）或 100 GB/s（节点聚合）；
 - per-NPU 均摊值（如 50 GB/s 双向）不是硬件保证：NPU 通过 UB 域共享网卡出口，单 rank 可占满整个 200 GB/s；
 - Ring AR 耗时公式 `2(N-1)/N × S ÷ B` 中 B 取单向 600 GB/s，因子已隐含双向并行收益，**不要再乘 2**；
 - UB 域内 ring 相邻 rank 应落同一总线节点平面，跨平面跳步实际带宽低于线速；
@@ -88,11 +88,15 @@ busbw = algbw × 2(N-1)/N         # AllReduce 专用（链路视角，归一化�
 
 ```
 大禹 64 卡: 16 计算节点 + 6 总线节点(2OU)；每 NPU 12×400G UB 口；D-D 1.2TB/s
-大禹 128 卡: 双柜，每柜 16 节点 + 12 总线节点(1OU)；BOM 384×800G 光模块
+大禹 128 卡(V0.2): 双柜并柜，每柜 16 节点 + 8 总线节点(1OU)；每 NPU 8×400G UB 口；全互联 800GB/s；灵衢 800G AOC 128 个/柜
 计算节点: 4×NPU 模组(950DT+冷板) + 2×UB→RoCE 400G 网卡(1825) + AMC
 ```
 
+> 2026-11-30 校准：128 卡并柜方案以《950DT大禹硬件方案介绍-V0.2》为准（8 总线节点/柜、NPU 8 口、800GB/s），旧版 12 总线节点/NPU 12 口/384 光模块方案已废弃，详见 [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构]] §5.4。
+
 ## 5. 沉淀与关联
+- 关联知识点: [[wiki/05_fact/ascend_hardware_generations_comparison|Fact: 昇腾硬件全代际对比（910B→950DT）]]（各机型带宽第一手数据来源）
+- 关联知识点: [[wiki/05_fact/ubx_950pr_hardware_specs|Fact: 950PR UBX 机型硬件规格与组网架构]]（UBX 机型端口拆分实例）
 - 关联知识点: [[wiki/05_fact/hccl_sw_hw_principles|昇腾 HCCL 集合通信软硬件原理]]（hccl_test algbw/busbw 判读的原理依据）
 - 关联知识点: [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构]]（含 D2D 带宽口径章节）
 - 关联知识点: [[wiki/06_ascend_stack/references/a5-hardware-specs|A5 硬件规格]]

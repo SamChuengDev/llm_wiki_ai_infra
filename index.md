@@ -75,6 +75,9 @@ LLM 在执行 Query 时应首先读取本文件定位相关页面。
 - **DeepSpeed**: 加速库适配
 
 ### 5. [[wiki/05_fact/index|事实知识 (Facts)]]
+- [[wiki/05_fact/ascend_hardware_generations_comparison|Fact: 昇腾硬件全代际对比（910B→950DT）——芯片规格、机型组网拓扑与带宽口径]]
+- [[wiki/05_fact/npu_hardware_error_sensing_chain|Fact: NPU 硬件错误（如多比特 ECC）的万卡训练软件感知链路]]
+- [[wiki/05_fact/ndr_host_dpu_tech_flow|Fact: NDR (Host DPU) 技术流程——四方交互/SQE 队列/RoCE 建链与 verbs 数据面]]
 - [[wiki/05_fact/hccl_sw_hw_principles|Fact: 昇腾 HCCL 集合通信软硬件原理（训练 Debug 与性能调优视角）]]
 - [[wiki/05_fact/ub_protocol_base_spec_2_1|Fact: 灵衢 UB 基础规范 2.1 协议要点（950 训练性能优化与调试视角）]]
 - [[wiki/05_fact/npu_supernode_bandwidth_methodology|Fact: NPU 超节点带宽计算口径与方法论（单向/双向、Scale-Up/Out、busbw/algbw）]]
@@ -111,6 +114,15 @@ LLM 在执行 Query 时应首先读取本文件定位相关页面。
 
 ## 🕒 最近更新
 
+- `[2026-11-30]` 校准: 大禹 128 并柜方案以《950DT大禹硬件方案介绍-V0.2》为权威——每柜 8 总线节点（并柜 16）、NPU 8 口、800GB/s 全互联、灵衢 800G AOC 128 个/柜；旧 proposal 12 节点方案降为历史。同步确认 950DT 双规格 486T/425T。涉及 [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构]]、[[wiki/05_fact/ascend_hardware_generations_comparison|昇腾硬件全代际对比]]、[[wiki/06_ascend_stack/references/a5-hardware-specs|A5 硬件规格参考]]
+- `[2026-11-30]` 事实: [[wiki/05_fact/ascend_hardware_generations_comparison|昇腾硬件全代际对比（910B→950DT）]]——芯片对比/PG-AG 分档/带宽链路换算/A2-A3-950PR标卡-UBX-大禹64/128-SuperPod 全机型组网读图；同步澄清 UBX 带宽拆分（300+400GB/s）与大禹 128 并柜方案矛盾（8 节点/800GB/s vs 旧 proposal 12 节点/1.2TB/s）
+- `[2026-11-26]` 大禹源码行为: [[wiki/06_ascend_stack/components/hccl-dayu-comm-behaviors|HCCL 大禹（Dayu）机型通信行为]]——mainboard 0x48 机型识别/NDA 判定/对称内存门禁大禹分支/CCU NHR 大禹优先级（开源仓 dayu 标识全量检索），与 [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|硬件拓扑页]]互链
+- `[2026-11-26]` HCCL 开源仓四板块入库: [[wiki/06_ascend_stack/concepts/hccl-coll-algorithms|集合通信算法详解与使用约束]]、[[wiki/06_ascend_stack/operations/hccl-env-vars-reference|环境变量参考]]、[[wiki/06_ascend_stack/operations/hccl-perf-analysis|性能分析与调优方法]]、[[wiki/06_ascend_stack/troubleshooting/hccl-fault-diagnosis-ei|故障诊断（EI 错误码）]]；校正 [[wiki/06_ascend_stack/components/hccl|组件页]]与 [[wiki/06_ascend_stack/troubleshooting/hccl-errors|错误排查页]] SOCKET_IFNAME 旧口径
+- `[2026-11-26]` 事实: [[wiki/05_fact/ndr_host_dpu_tech_flow|NDR (Host DPU) 技术流程——HCCL Host DPU 通信四方交互/SQE 队列/verbs 数据面]]
+- `[2026-11-26]` 事实: [[wiki/05_fact/ascend_comm_modes_aicpu_ccu_aiv|昇腾三种通信展开模式原理总结（AICPU/CCU/AIV）]]
+- `[2026-11-27]` 事实: [[wiki/05_fact/npu_hardware_error_sensing_chain|NPU 硬件错误（如多比特 ECC）的万卡训练软件感知链路]]——硬件中断→驱动 RAS→Runtime/HCCL→框架联动→管理面告警双路感知（跨页综合）
+- `[2026-11-27]` 事实: [[wiki/05_fact/llm_training_fault_tolerance_practices|训练框架硬件错误感知与容错处理（业界实践综合）]]——watchdog 五件套感知 + 恢复粒度金字塔（L1 fail-fast→L5 优雅容错），含 Meta Llama 3 54 天 419 次中断等业界数字与昇 MindCluster/MindIO 对应体系
+- `[2026-11-26]` 事实: [[wiki/05_fact/davinci_core_architecture|达芬奇（Davinci）芯片架构知识——昇腾训练调优硬件底座]]
 - `[2026-11-10]` 事实: [[wiki/05_fact/ascend_a5_nda_nrd_architecture|Ascend A5 NDA/NDR 设备直驱 RDMA 通信架构]]、性能调优: [[wiki/03_tuning/ascend_a5_nda_submission_tuning|NDA 提交模式选择与通信瓶颈调优]]
 - `[2026-06-03]` 排错: [[wiki/00_bugfix/xpu_gpt_vlm_2b5_dual_node_a3_rollout_adaptation|xpu-gpt 2B5 VLM 双节点 A3 rollout 适配]]
 - `[2026-06-03]` 事实: [[wiki/05_fact/vlm_2b5_32rank_actor_rollout_deployment|VLM 2B5 xpu_gpt 32rank Actor 与 Rollout 部署形态]]
@@ -146,8 +158,8 @@ LLM 在执行 Query 时应首先读取本文件定位相关页面。
 原独立知识库 `ascend-llm-wiki`（28 页）整体迁入，保留原子目录结构：
 
 - `06_ascend_stack/architecture/` — CANN 全栈架构、TorchNPU、OpPlugin、A5 算子开发（含 [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构与 D2D 带宽口径]]、[[wiki/06_ascend_stack/architecture/a5-kernel-dev|A5 算子开发指南]]、[[wiki/06_ascend_stack/architecture/ascend-software-stack|昇腾软件栈总览]]）
-- `06_ascend_stack/concepts/` — FP8/MX 量化、[[wiki/06_ascend_stack/concepts/a5-lowprecision-training|A5 低精度训练格式原理]]、数据类型
-- `06_ascend_stack/components/` — HCCL / AscendCL / aclnn / ATB
-- `06_ascend_stack/operations/` — 训练环境配置、环境变量、A5 通信调优
+- `06_ascend_stack/concepts/` — FP8/MX 量化、[[wiki/06_ascend_stack/concepts/a5-lowprecision-training|A5 低精度训练格式原理]]、数据类型、[[wiki/06_ascend_stack/concepts/hccl-coll-algorithms|HCCL 集合通信算法详解与使用约束]]（算法原理/α-β 模型/约束/算子支持矩阵）
+- `06_ascend_stack/components/` — [[wiki/06_ascend_stack/components/hccl|HCCL]]（组件概览，2026-11 按开源仓口径校正）、[[wiki/06_ascend_stack/components/hccl-dayu-comm-behaviors|HCCL 大禹机型通信行为（mainboard 0x48/SymMem 门禁/CCU NHR，源码视角）]] / AscendCL / aclnn / ATB
+- `06_ascend_stack/operations/` — 训练环境配置、环境变量、A5 通信调优、[[wiki/06_ascend_stack/operations/hccl-env-vars-reference|HCCL 环境变量参考（开源仓 31 篇全量）]]、[[wiki/06_ascend_stack/operations/hccl-perf-analysis|HCCL 性能分析与调优方法（官方 perf_analysis 提炼）]]
 - `06_ascend_stack/references/` — A5 硬件规格、[[wiki/06_ascend_stack/references/a5-lowprecision-apis|A5 低精度算子 API 与性能数据]]、常用命令、版本配套
-- `06_ascend_stack/troubleshooting/` — HCCL 错误排查、[[wiki/06_ascend_stack/troubleshooting/a5-kernel-issues|A5 算子开发常见问题与坑点]]
+- `06_ascend_stack/troubleshooting/` — [[wiki/06_ascend_stack/troubleshooting/hccl-fault-diagnosis-ei|HCCL 故障诊断（EI 错误码+分阶段排查，开源仓 34 篇全量）]]、[[wiki/06_ascend_stack/troubleshooting/hccl-errors|HCCL 错误排查（RAS 案例）]]、[[wiki/06_ascend_stack/troubleshooting/a5-kernel-issues|A5 算子开发常见问题与坑点]]

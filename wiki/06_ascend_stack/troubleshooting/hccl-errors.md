@@ -6,9 +6,9 @@ tags:
   - troubleshooting
   - RootInfoDetect
 created: 2026-08-05
-updated: 2026-08-05
-last_updated: 2026-08-05
-source: ["migrated from ascend-llm-wiki"]
+updated: 2026-11-26
+last_updated: 2026-11-26
+source: ["migrated from ascend-llm-wiki", "2026-11 按 cann-hccl 开源仓口径校正"]
 ---
 
 # HCCL 通信错误排查指南
@@ -51,15 +51,17 @@ source: ["migrated from ascend-llm-wiki"]
 | `HCCL_EXEC_TIMEOUT` | `7200` | HCCL 执行超时时间（秒），长耗时通信场景建议设置较大值 |
 | `HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO` | `0.75` | 多维度拆分算法的比例因子，优化通信效率 |
 
-## 4. 应避免的变量
+## 4. 应避免的变量（2026-11 按开源仓官方文档校正）
 
-以下环境变量可能干扰 HCCL 通信，**不建议设置**：
+> 旧口径称以下变量"不建议设置"——**已按 cann-hccl 开源仓官方文档校正**：
 
-| 环境变量 | 原因 |
+| 环境变量 | 校正后口径 |
 |---------|------|
-| `HCCL_SOCKET_IFNAME` | 手动指定网络接口可能限制 HCCL 的选路能力，导致通信异常 |
-| `HCCL_INTRA_ROCE_ENABLE` | 强制开启或关闭 RoCE 内部通信可能影响多节点通信稳定性 |
-| `HCCL_DISABLE_NHR` | 禁用 NHR（Non-Homogeneous Ring）算法可能降低通信效率或引发兼容性问题 |
+| `HCCL_SOCKET_IFNAME` | 官方 Host 建链网卡选择手段，多网段/容器场景**推荐显式配置**（默认字典序自动选择可能选到不通网卡导致 EI0015/EI0006） |
+| `HCCL_INTRA_ROCE_ENABLE` | 仅 LLM-DataDist 集群管理场景生效（A3），非该场景无需配置 |
+| `HCCL_DISABLE_NHR` | 未出现在开源仓官方文档中，勿使用；控制算法用 `HCCL_ALGO` |
+
+完整变量参考见 [[../operations/hccl-env-vars-reference|HCCL 环境变量参考]]；完整 EI 错误码体系与分阶段排查流程见 [[hccl-fault-diagnosis-ei|HCCL 故障诊断指南（EI 错误码）]]。
 
 ## 5. 网络诊断
 
@@ -87,3 +89,9 @@ bash probe_env.sh
 - HCCL 库版本
 - 环境变量设置
 - 系统内核参数配置
+
+## 交叉引用
+
+- [[../../05_fact/npu_hardware_error_sensing_chain|NPU 硬件错误感知链路]] — 多比特 ECC/RRU 故障的硬件上报全链路
+- [[../../05_fact/llm_training_fault_tolerance_practices|训练框架容错实践]] — 上层框架的故障恢复与断点续训策略
+- [[hccl-fault-diagnosis-ei|HCCL 故障诊断（EI 错误码）]] — EI0002 超时与三步定界法

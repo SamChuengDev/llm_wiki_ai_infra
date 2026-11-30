@@ -1,3 +1,115 @@
+## [2026-11-30] lint | health check（107 页全量扫描）
+- **工具**: Python 脚本扫描全部 wiki/*.md：[[WikiLink]] 解析、孤儿检测、双向引用对称性、frontmatter schema、陈旧检测（>90 天）。
+- **检查结果（修复前 → 修复后）**: 死链 8→7；孤儿页 9→1；不对称引用 149→132；frontmatter 缺失 0；陈旧页 40（未动）。
+- **[fix] 死链 1 处**: `05_fact/ndr_host_dpu_tech_flow.md` L125 `[[fallthrough]]` 误用 wikilink → 改为纯文本。余 7 个不修：6 个为分类 index 的规划占位（mapping_table/custom_operators/alignment_tools/hccl_optimization/memory_management/megatron_npu，待建页）、1 个为 conventions 语法示例（误报）。
+- **[fix] 孤儿页 8 处**: 00_bugfix/index 补 oom_moe_dispatch、cann_aclnngather_zero_length_crash；02_precision/index 补 rmsnorm_eps_mismatch_reward、tokenizer_config_mismatch；05_fact/index 补 llm_training_fault_tolerance_practices；06_ascend_stack 3 个孤儿（a5-lowprecision-training/a5-lowprecision-apis/a5-kernel-issues）经 fp8-training→lowprecision-training→apis、a5-kernel-dev→a5-kernel-issues 链入。余 1 个 `_CONVENTIONS` meta 文档为合理孤立。
+- **[fix] 反向引用 17 对**: a5-hardware-specs↔generations/bandwidth/ubx、dayu↔bandwidth/ubx/ub_protocol、ubx↔davinci、bandwidth↔generations/ubx、davinci↔generations、comm_modes↔generations/hccl-dayu、sensing_chain↔fault_tolerance、hccl-fault-diagnosis-ei/hccl-errors↔sensing_chain/fault_tolerance。余 132 对单向"关联知识点"为既有生态惯例，不批量改动。
+- **[fix] 残留旧口径 1 处（重要）**: lint 牵出 `05_fact/npu_supernode_bandwidth_methodology.md` §2.2/§2.3/§3/§4 仍为旧版 12 总线节点/1536 口/384 光模块口径（上轮 V0.2 校准漏网）——已全部按 V0.2 重写（8 节点/柜、NPU 8 口、800GB/s 全互联、AOC 128、柜内校验 64×8=512），frontmatter open_questions 同步替换，last_updated → 2026-11-30。
+- **待人工处理**: ①陈旧页 40 个（last_updated 2026-04~06，多为 VLM/RL 调试案例沉淀，建议季度复审而非批量改动）；②6 个规划占位页待建；③132 对单向关联引用是否补齐由后续 ingest 逐步消化。
+- lint 脚本与报告为临时产物，已清理。
+
+## [2026-11-30] decision | 大禹遗留口径差裁决：以 V0.2 PPT 为准
+- 用户确认："以PPT为准"。柜间灵衢 800G AOC **128 个/柜**、Host DIMM **128 条/柜**（8 DIMM/节点）均以 V0.2 PPT 为权威；飞书 192 条/柜与按 8×64=512 柜间口推算的 256 个/柜不采信（推算值仅作存疑记录，暗示柜间可能仅半数口承载跨柜流量）。
+- **[update]** `wiki/06_ascend_stack/architecture/dayu-supernode-topology.md`（§3.1 DIMM 裁决、§4.2 AOC 裁决、§5.5 使用提醒、§七 口径裁决）
+- **[update]** `wiki/06_ascend_stack/references/a5-hardware-specs.md`（§3.4 Host 内存行）
+- **[update]** `wiki/05_fact/ascend_hardware_generations_comparison.md`（frontmatter 大禹两项 open_questions → contradictions 已裁决；§1.4 大禹64 DIMM 口径）
+- **[update]** 项目记忆 project_memory.md（Lessons Learned 裁决替换待确认）
+
+## [2026-11-30] ingest | 大禹方案 V0.2 校准：128 并柜 8 节点方案确认为权威版本
+- **来源**: `D:\A5Train\zj\950DT大禹硬件方案介绍-V0.2.pptx`（7 slides，python-pptx 全文提取；For 字节定制，严禁扩散）；与旧版 `950DT大禹配置-64卡与128卡方案.pptx`（6 slides）逐 slide 对比校准。
+- **校准结论 1（128 并柜方案裁决）**: V0.2 Slide 2/5/7 明确 128 卡并柜为**每柜 8 个 UB 总线节点（1OU，并柜 16）、每 NPU 出 8 个口、CLOS 组网、灵衢 800G AOC 128 个/柜**，与飞书文档（revision 4661）双源一致 → **8 节点方案为当前权威版本**；旧版 proposal"12 节点/NPU 12 口/光模块 384 个"降为历史方案（跨柜 600/300GB/s 收敛口径随之废弃），128 卡全互联 800GB/s 双向（单向 400GB/s）。
+- **校准结论 2（64 卡方案确认）**: 16 计算节点 + 6 总线节点（2OU）、NPU 12 口、768×400G 线缆背板、1.2TB/s——与旧版及飞书三方一致，无变化。
+- **新增事实（V0.2 独有）**: ①计算节点=AMD Turin 主板 1×Turin-9A75-64C + 8×DIMM(64GB/96GB-6400 RDIMM) + 2×U.2 SSD + 1×VPC(BF3 或 DPU3.1) + 4×950DT + 2×1825；②整机柜供电 2×PowerShelf（最大 4）×12 PSU（N+1，5.5KW）=120KW 集中供电；③交换节点所有端口后出 Cable Tray、无前出 OSFP；④**950DT 另一规格 425T/96GB**（Slide 3）→ 950DT 总 FP16 双规格 486T(AG)/425T(PG)，验证"总算力=矩阵+向量"口径；⑤128 卡方案华为提供灵衢光模块、伙伴提供光模块接口板。
+- **遗留口径差（新 open questions）**: ①柜间 AOC 128 个/柜 vs 按 8×64=512 柜间口推算 256 个（旧版 12 节点方案 384 恰好闭合），2 倍差待方案方确认；②Host DIMM V0.2 128 条/柜 vs 飞书/旧版 192 条/柜。
+- **[update]** `wiki/06_ascend_stack/architecture/dayu-supernode-topology.md`（全文校准：§一/§二/§3.1/§3.2/§4.2/§5.3 重写，§5.4 旧方案存档，§七 矛盾标记改为"已校准"）
+- **[update]** `wiki/06_ascend_stack/references/a5-hardware-specs.md`（§3.4 大禹 64 机型表 + 128 方案 8 节点校准注记）
+- **[update]** `wiki/05_fact/ascend_hardware_generations_comparison.md`（frontmatter contradictions 标记已校准、§1.2 增加 950DT 486/425T 双规格验证、§1.4 大禹 128 小节 V0.2 校准）
+- **[update]** 项目记忆 project_memory.md（Hard Constraints/Conventions/Lessons 三处：128 卡 8 节点口径替换 12 节点旧约束）
+
+## [2026-11-30] ingest | 飞书《昇腾硬件All you need to know》全代际硬件对比入库（含 9 图组网读图）
+- **来源**: 飞书 wiki P8YwwIaloix1MqkpmcwcRJ6JnNd（revision 4661）：正文全部表格 + 内嵌 A2/A3 规格 sheet + A2/大禹64/大禹128 whiteboard 拓扑图 + 950PR标卡×2/UBX V3/SuperPod/A3 拓扑图片（lark-cli fetch + 浏览器读图 3 轮 PASS + cells-get）。
+- **提取点 1（芯片对比）**: 910B/910C/950PR/950PR-UBX/950DT 五芯片规格表；910C=2×910B 双die合封；950PR vs 950DT 主差异显存（大容量 128/112GB@1.6/1.4TB/s vs 高带宽 96GB@4TB/s）；总算力=矩阵+向量口径自洽（376=354+22、752=708+44、425=378+47、486=432+54）；PG/AG 良率分档解释 950 双规格（432/378T、54/47T、128/112MB L2）；文档带宽约定 Gb/s=单向/GB/s=双向。
+- **提取点 2（带宽换算）**: HCCS2.0×4=56GB/s（A2 D2D、A3 D2SW）、HCCS1.0×8=60GB/s（A3 H2SW）、950 UB Port=112 serdes×4 双向 112GB/s 俗称 100GB/s、单 NPU 18 口上限→芯片互联 2TB/s=18×112；机型占用：UBX 7 口全用（300 FullMesh+400 全互联）、950 标卡 4 口给 PCIE 金手指+3 口 300GB/s、大禹 64 为 12 口。
+- **提取点 3（机型组网读图）**: A2 双 CPU→4 PCIESW→16 NPU+节点内 D2D 三链路（FullMesh/RoCE直连/PCIESW，跨节点 NPU 对无 RoCE 直连直接超时）；A3 单机 8×910C→5 L1SW(H2D/D2H)→3 L2 平面，H2allD 300GB/s/CPU（4CPU=1200GB/s），CPU 间直连实测 52GB/s；950PR 标卡双 CPU→4 PCIESW 环形（对角 1-4/2-3 不互联需绕 CPU）→16 NPU，4 NPU/SW、4:1 收敛跨 SW 32GB/s，云脉 NIC 400G 单向、BF3 DPU、SO 带宽为 A2 一半、AIV 不能敲 PCIE Host RDMA doorbell→Dispatch&Combine 只能走 PCIE，并行策略 TP4=UB/PP=PCIE RING/EP8-16 分层；UBX=4口 CLOS(2×UB SW LRS/UNIONS 16口，同 5808 家族)+3口 Mesh+1口 SO，功耗 750W；大禹 64=16计算节点+6×5808，NPU 12 口（2口/节点），768 口 1:1 无收敛 CLOS，1.2TB/s；大禹 128 并柜=每柜 16计算节点+8×5808，NPU 8 口（1口/节点），每 5808 64口柜内+64口柜间，800GB/s 无收敛，CableTray 直连工程做不到；SuperPod A3 液冷柜(24P/4096GB/54kW) vs A5 液冷柜(31P/6144GB/92kW)。
+- **矛盾记录**: ①大禹 128 并柜方案（8 总线节点/柜、NPU 8 口、800GB/s）与旧 proposal（12 总线节点/柜、NPU 12 口、柜内 1.2TB/s+跨柜收敛）冲突，两方案疑似版本迭代、口径不可混用；②UBX 4P FullMesh 旧口径 (4+1)×112=500GB/s 作废，采新文档 300+400 拆分；③UBX ScaleOut 每NPU 200Gb/s 文档内单向/双向口径不一，按 1825 推单向为准；④H2allD/H21D 作者自注需 double check。
+- **[create]** `wiki/05_fact/ascend_hardware_generations_comparison.md`（全代际对比主页面，芯片+组网+带宽换算+矛盾记录）
+- **[update]** `wiki/05_fact/ubx_950pr_hardware_specs.md`（§1.3 带宽表、§2.4 读图补充、frontmatter open_questions 收敛）
+- **[update]** `wiki/06_ascend_stack/architecture/dayu-supernode-topology.md`（§7 追加 8 节点并柜方案矛盾记录）
+- **index 挂载**: 根 index.md 05_fact 目录与"最近更新"双挂载；05_fact/index.md 置顶。
+
+## [2026-11-30] query | 5808 与 1825 对比 (writeback: 更新 wiki/05_fact/ubx_950pr_hardware_specs.md §2.2)
+- **问题**: 1825 和 5808（用户先笔误 5805，后更正）对比。
+- **综合结论**: 互补而非竞争——5808 是 1024 标准POD 方案中**超节点内部计算柜/POD 间互联**（16计算柜+4总线柜，Scale-Up，UB 域内内存语义，POD 间 4port×112GB/s=448GB/s）；1825 是 **UB→RoCE 网卡**（2×400G=800Gbps，Scale-Out 集群出口，NDA HNS_1825 backend，无 Aggregate/RDMA Atomic）。单 NPU 出 8 口近 CLOS=896GB/s；跨超平均每 NPU 400Gbps（典配 200Gbps）。
+- **证据边界**: 5808 在 A5字节相关机型.mhtml 仅 2 处记录，芯片级规格未核实；448/896 方向口径未标注。
+- **[update]** ubx_950pr_hardware_specs.md 新增 §2.2 对比表（原 §2.2 定位分析顺延为 §2.3）。
+
+## [2026-11-27] query | 多比特 ECC 错误对训练的影响 (writeback: 更新 wiki/05_fact/npu_hardware_error_sensing_chain.md §1.1)
+- **问题**: 多比特 ECC（UE）错误对训练有什么影响。
+- **综合结论**: UE 影响三分类——①被上报且遏制（主流）：崩溃式，单卡粘性错误→rank 退出→watchdog 超时→全集群中断，损失=距最近 ckpt 进度+恢复开销，出错卡须隔离（page retire 机制可降低整卡隔离率）；②静默数据损坏 SDC（最阴险）：非 ECC 覆盖位置出错不报错，NaN/梯度爆炸/loss spike，最坏污染周期性 checkpoint 导致静默劣化不可回退；防御=算检任务+loss 异常检测+ckpt 一致性校验；③时机放大：UE 在 ckpt 保存中→坏 ckpt；last-gasp 窗口→抢救失败；通信数据面→坏值被集合通信摊到全局。
+- **[update]** `wiki/05_fact/npu_hardware_error_sensing_chain.md` 新增 §1.1 UE 影响分类，链接 02_precision 两个"底层坏了上层精度异常暴露"案例页（moe_shared_expert_overlap_grad / dsa_uniform_exponential_diff）。
+
+## [2026-11-27] query | 训练框架对硬件错误的感知与容错处理、业界最佳实践 (writeback: wiki/05_fact/llm_training_fault_tolerance_practices.md)
+- **问题**: 训练中硬件错误，训练框架如何感知和处理；业界最佳实践是什么。
+- **综合结论**: 感知五件套（同步点抛错/watchdog 兜卡死/二级心跳防 watchdog 自身 hang/跨 rank 遥测定位 culprit/带外巡检 CE 预警）；处理按恢复粒度金字塔分层 L1 Job 级 fail-fast+ckpt 重启→L2 异步分布式 ckpt（DCP/MindIO ACP）→L3 Pod/进程级重调度（昇断点续训五级体系）→L4 热替换/在线恢复（DeadPool <40s/TorchFT FT-DDP/MindIO TFT UCE 当前 Step 恢复）→L5 优雅容错（原地自恢复）；度量衡 goodput；配套：高频异步 ckpt、临终 ckpt、数据管道 ckpt、自动诊断闭环。
+- **业界数字**: Meta Llama 3 16K H100 54 天 419 次意外中断（GPU 58.7%）；32K 卡 678 次中断、HBM+PCIe+NCCL watchdog 占 49.9%；608 卡 H100 每 1.9h 一次故障；1% 年化故障率下 1024 卡 30 天 57% 概率故障。
+- **来源**: PyTorch 官方（Flight Recorder blog、TORCH_NCCL_* docs）、昇腾官方（TorchNPU WatchDog、MindCluster 断点续训/故障决策、MindIO TFT/UCE/ARF）、NVIDIA NeMo Resiliency、arXiv DeadPool/TierCheck、Databricks goodput 博客、AMD TorchFT+TorchTitan。
+- **[create]** `wiki/05_fact/llm_training_fault_tolerance_practices.md`；与 npu_hardware_error_sensing_chain 互链（本页=上半段框架层）；index.md 目录与"最近更新"双挂载。
+
+## [2026-11-27] query | A5 万卡训练中硬件错误（多比特 ECC）的上层软件感知机制 (writeback: wiki/05_fact/npu_hardware_error_sensing_chain.md)
+- **问题**: A5 万卡集群重保中出现硬件错误（如多比特 ECC），万卡训练中上层软件如何感知。
+- **综合结论**: 双路感知模型——事中路径（硬件 RAS 中断 → 驱动 dmesg/健康状态翻转 → Runtime 流同步报错/HCCL 看门狗 EI0002 → 框架 RuntimeError → 集合通信超时联动全集群）+ 事前/事后路径（管理面巡检 dmesg/npu-smi 健康状态 → CE 趋势预警/UE 隔离 → checkpoint 恢复）；关键认知：报错节点往往只是"在等某对端超时"，根因在最早失败 rank。
+- **引用页**: ub_protocol_base_spec_2_1（RAS A/B/C 三级分类、分层错误检测链路）、hccl-fault-diagnosis-ei（EI0002/三步定界/根节点定位 DFX）、hccl-errors（RootInfoDetect failed RAS 案例）、useful-commands（RAS 巡检命令）。
+- **[create]** `wiki/05_fact/npu_hardware_error_sensing_chain.md`（跨页综合新页，A5 HBM ECC poison 精确行为列入 open_questions 待源码核实）；index.md 05_fact 目录与"最近更新"双挂载。
+
+## [2026-11-26] ingest | HCCL 开源仓大禹（Dayu）通信代码行为入库（源码 dayu 标识全量检索）
+- **来源**: 本地开源仓 d:\O1培训材料\ForA5Skill\hccl 源码：全仓 dayu/Dayu 命中 11 文件，核心为 src/ops/op_common/op_common.cc、src/ops/reduce_scatter/algorithm/executor/ins_v2_reduce_scatter_sole_executor.cc + test/ut/common/sym_mem_gate/ UT + test/st/algorithm/testcase/all_reduce_multilink_refresh_testcase.cc。
+- **提取点 1（机型识别）**: DAYU_MAINBOARD_ID=0x48（UBX 350L=0x44），经 ACL_DEV_ATTR_MAINBOARD_ID/hcalrtGetDeviceInfo 查询；CheckNdaMainboardSupported 严格相等正向判断（未识别机型一律不支持 NDA、查询失败 fail-safe 按不支持处理）；CheckDayuMainboard 独立判定 isDayu。
+- **提取点 2（SymMem 门禁大禹分支）**: RefreshSymmetricMemory 三分支放行（UBX/Server/Dayu 逻辑或）；共性门禁 HCOMM≥9.1.0+OPBASE、AIV 对称内存暂只支持 UBX；大禹分支=isDayu+AICPU_TS+单级拓扑（不检查 level0Topo 形状与 level0PcieMix，与 UBX/Server 路径不同）；大禹专属算子白名单二次过滤仅放行 AG/A2A/AR/RS（Broadcast 等被拒，ST 用例 DayuWhitelistAlsoRestrictsBroadcastOnServerMesh 固化）；大禹在 MESH_1D_CLOS 形态下不受 UBX 算法白名单约束（用例 DayuAllGatherAllowedOnUbxShapeOutsideUbxWhitelist）。
+- **提取点 3（CCU NHR 优先级）**: CcuSchedReduceScatterSoleNHR topoPriorityCheck 的 dayu=单机+单级+CLOS+非 PCIe 混合（拓扑推断口径，与 mainboard 硬件判定是两套独立口径）；满足 dayu 或框数超 MAX_FRAME_NUM_FOR_CCU_ALGO 时优先；该算法 isSupportProd=false、不支持 64bit 数据类型（注册属性快照）。
+- **[create]** `wiki/06_ascend_stack/components/hccl-dayu-comm-behaviors.md` — 与 architecture/dayu-supernode-topology（硬件 BOM/受限分发）互链互补；软件行为源自开源仓无分发限制
+- **[update]** `wiki/06_ascend_stack/architecture/dayu-supernode-topology.md`（第六节 +软件侧链接）、`wiki/06_ascend_stack/components/hccl.md`（关联深读 +1）
+- **index 挂载**: 根 index.md 06_ascend_stack components 行补 1 链接；"最近更新"置顶 +1。
+
+## [2026-11-26] ingest | HCCL 开源仓（cann-hccl）官方文档四板块入库
+- **来源**: 本地开源仓 d:\O1培训材料\ForA5Skill\hccl（gitee.com/ascend/cann-hccl）docs/zh：hccl_env/（31 篇全量）、fault_diagnosis/（34 篇全量）、perf_analysis/（8 篇全量）+ recommended_config、coll_algo_intro/（12 篇）+ concepts.md + constraints.md + comm_ops_support_list/ + architecture-brief.md + api_comm_impl.md。
+- **提取点 1（环境变量）**: 六类 30+ 变量默认值/取值范围/约束全量（CONNECT_TIMEOUT +20s 隐藏语义、EXEC_TIMEOUT 68 整除与 AIV 1091 上限、BUFFSIZE 2×语义与 LLM 公式、OP_RETRY 六条硬性约束+借轨五须知+实测劣化数据 0.03%~3%、HCCL_ALGO 950 执行器语法 18 algoType×6 ExecutorType vs level 语法）；**官方全文检索确认无任何变量标注"不建议手动设置"**。
+- **提取点 2（故障诊断）**: 三步定界法（初始化/建链/执行三阶段关键字分流）；EI0001~EI0020 全码表含多级检索关键字；EI0002 五步排查（全量/非全量、首报错优先、参数一致性、下发时间、ENTRY_LOG）；EI0006 级联传播+CONNECT TIMEOUT DETECT RESULT 根节点定位+五排查点（TLS/VNIC/逻辑超节点）；EI0015 四案例（somaxconn 内核参数）；心跳三事件优先级（ERROR CQE>STUCK>LOST）与 crimer rank 判定。
+- **提取点 3（性能分析）**: task 级三条核心判读规则（RDMASend 同步任务 4 字节定长、RDMASend 耗时≠通信耗时、notify wait 计入算子耗时=快慢卡假象来源）；双机 AllReduce task 编排；4 秒 notify wait → roce_new_pkt_rty_num 丢包定位；关键通信域×计算掩盖的重执行劣化模型；recommended_config 按产品×场景推荐配置表。
+- **提取点 4（算法与约束）**: α-β 耗时模型与 9 算法详解（Mesh O(1)~AHC 逻辑同号卡三步）；分层通信顺序设计（RS 先间后内、AG 先内后间、AR 内 RS→间 AR→内 AG）；constraints 逐条（vNPU 不支持、AI CPU 并发图 ≤6、910 单 Server 卡数 1/2/4/8、CCU 64P/16P、310P 通信域初始化须先于任何 Device 内存申请）；950/A3 按展开模式×通信范围算子支持矩阵；architecture-brief 三层分层/RankGraph/四引擎/API 五层。
+- **[create]** `wiki/06_ascend_stack/concepts/hccl-coll-algorithms.md`、`wiki/06_ascend_stack/operations/hccl-env-vars-reference.md`、`wiki/06_ascend_stack/operations/hccl-perf-analysis.md`、`wiki/06_ascend_stack/troubleshooting/hccl-fault-diagnosis-ei.md`
+- **[update]** `wiki/06_ascend_stack/components/hccl.md`、`wiki/06_ascend_stack/troubleshooting/hccl-errors.md` — **口径校正**：HCCL_SOCKET_IFNAME 并非"应避免设置"（官方网卡选择手段，多网段场景推荐显式配置）；HCCL_DISABLE_NHR 未见于官方文档；HCCL_INTRA_ROCE_ENABLE 仅 LLM-DataDist 场景生效。`wiki/05_fact/hccl_sw_hw_principles.md` — 第 8 节交叉关联四新页 + 第 5/7.5 节指向补全页。
+- **index 挂载**: 根 index.md 06_ascend_stack 章节 components/concepts/operations/troubleshooting 行补 4 新页链接；"最近更新"置顶 +1。
+
+## [2026-11-26] ingest | 昇腾 NDR (Host DPU) 技术流程入库（内 WIKI 单页全量提取）
+- **来源**: WIKI 集合通信知识库《NDR（Host DPU）技术流程》(https://wiki.huawei.com/domains/195528/wiki/415892/WIKI2026111213847240，卢杨 00894704，2026-11-12 创建；对应 HComm PR #6178、HCCL PR #3461)。
+- **提取点 1（旧路径四方交互）**: AICPU 线程/Stars RTSQ/HOST 线程/DPU 线程四方分工矩阵；HOST 拉起幂等判据与失败回滚链路；InsTempSendDpu/InsTempRecvDpu 两半对照（LocalCopy 时机/数据面/响应语义）；DPUTAG 100MB 内存布局（npu2dpu 请求区字段偏移、dpu2npu 响应区 261 字节、DPUTASKEXCEPTION 20B）与 flag 状态语义（TASK_OK/TERMINATE/ABORT）。
+- **提取点 2（新 SQE 队列方案）**: AICPU 整体展开 + HostDDR 64B DpuSqe 队列（①→⑦ 提交顺序 ≠ 执行顺序、notify[0] 握手成对、无任务 flag 只看 pi != ci）；每通信域仅 1 线程约束（CQ 守护按 commId 单覆盖）；DPUTAG 256KB 队列布局（SQ 1024×64B 牺牲一格判满、CQ 单槽、DPUNOTIFY 8MB 预留实际 256KB）；新旧路径八维度差异对照表与边界（10/23 opKind、失败即退出、CQ 满即丢）。
+- **提取点 3（建链与 verbs 数据面）**: HostCpuRoceChannel 七格状态机（rdmaStatus_ 进度指针 vs channelStatus_ 结论、失败原地重试、ModifyQp fallthrough 连跨三格）；ACK/DATA_SIGNAL/FIN_ACK 三类 notify 协议与收发严格配平约束；verbs 五对象三调用、三种 opcode、八个关键方法语义表（NotifyRecord/Wait、WriteWithNotify、Drain/Fence/COMM_FENCE 层次）。
+- **[create]** `wiki/05_fact/ndr_host_dpu_tech_flow.md` — 与 ascend_a5_nda_nrd_architecture（NDR/NDA 概念级，本页为其 HCCL Host DPU 实现级补充）、ascend_comm_modes_aicpu_ccu_aiv（AICPU 展开模式）、hccl_sw_hw_principles（软件栈全景）交叉关联；含第 5 节源码入口清单（hccl/hcomm 两仓 12 个文件带行号）。
+- **index 挂载**: 根 index.md 05_fact 分类及"最近更新"置顶各 +1 链接；05_fact/index.md 已归档列表 +1 并刷新 last_updated=2026-11-26。
+
+## [2026-11-26] ingest | 昇腾三种通信展开模式原理总结（内 WIKI 通信模式详解三页：AICPU/CCU/AIV）
+- **来源**: WIKI 集合通信知识库 / HCCL / 通信模式详解（蔡鑫 00664093，2026-08-25）：Aicpu通信模式原理（WIKI2026082512451922）、CCU通信模式原理（WIKI2026082512451963）、AIV通信模式原理（WIKI2026082512451974）。
+- **提取点 1（AICPU）**: HostCPU/AICPU 模式的本质区别是算法编排/任务展开位置——Host 模式在 HCCL-Host 展开、AICPU 模式下沉到 Device 侧 HCCL-Device 入口（Host 每算子只下发一个 AICPU 任务）；沉淀 8 步算子主流程（Host 4 步：资源诉求→RTS 创建→H2D 拷贝→任务下发；Device 4 步：TS 调度→AICPU 编排展开→批量下发→SDMA/UDMA 执行）。
+- **提取点 2（CCU）**: CCU 位于 Union Die 的 UB 子系统、每 David 芯片 2 个；内部资源清单（Instruction 32K×32B / MS 1526×4KB / GSA、Xn 各 3072×8B / CKE 1024×8B / Channel 128×64B / LoopEngine 200 并发）；Reduce 三步（HBM→MemorySlice→片上归约→目标 HBM）与 Broadcast 两步（Root HBM→MemorySlice→各 NPU HBM）操作模型。
+- **提取点 3（AIV）**: 基于共享内存 IPC + MTE 搬运（内存语义，A5 称 UBMem）；CclBuffer 注册共享内存、任意 rank Load/Store；DataCopyGm2Gm 两段式搬运（MTE2 HBM→UBuf / MTE3 UBuf→HBM）；tag 软同步 Record/Wait 机制（HBM 同步 Buffer + kernel 唯一 tag 比对）。
+- **图片读取方法**: 浏览器子代理打开内网 WIKI（已登录态）→ 原图 canvas 导出 + Windows WinRT OCR（原图/2.5x 放大/分块多轮）→ 与正文交叉验证（本机 Read 图片通道 403、模型无多模态，沿用 11-26 Davinci 条目的 OCR 链路）。
+- **[create]** `wiki/05_fact/ascend_comm_modes_aicpu_ccu_aiv.md` — 与 hccl_sw_hw_principles（展开模式矩阵）、davinci_core_architecture（MTE/TS）、ascend_a5_nda_nrd_architecture（AIV 直驱 RDMA 延伸）、ub_protocol_base_spec_2_1（UBMem 协议基础）交叉关联；frontmatter 留 open_questions（MS 1526 数量待核、CCU 详细 wiki 待补读）。
+- **index 挂载**: 根 index.md 05_fact 分类及"最近更新"置顶各 +1 链接；05_fact/index.md 已归档列表 +1。
+
+## [2026-11-26] ingest | Davinci 架构图图内知识补写（PPT 渲染导出 + Windows OCR）
+- **[update]** `wiki/05_fact/davinci_core_architecture.md` — 新增 1.7 节"架构图图解"：昇腾 310/910 芯片结构图（AI Core×N + AICPU + ARM + Image Codec + FHD Video + L2 + System Cache/Buffer 挂 BUS）、Davinci Core 总体结构全家福（含 MTE1/2/3 队列与 FP32↔FP16 转换单元）、真实指令混排样例（load/mov → set_flag.mte1.m/wait_flag → mad.f16.f32）、卷积数据流公式 Y=act(im2col(X)×W+b) 与 ping-pong 双缓冲搬运链（DDR→L1→L0A/B 双缓冲→MMAD→L0C→Vector 双缓冲→UB→OUT）、流水线重叠时间轴（Load r1 与 GEMM1/Pooling0 时间重叠 = 双缓冲调优原理图证）、WIKI 页 David Die（管理子系统 HISS/IMU/PPU/PMC）与 Union Die（NOC/PCIE/UB子系统/BUS子系统/SLLC/SIOE/SDMA）图内模块。同步更新 frontmatter（open_questions 收敛为 Union Die OCR 噪声待核）与第 4 节图片引用。
+- **[create]** `raw/docs/davinci-pptx-images/`（13 张）— PPTX 13 个关键架构页经 PowerPoint COM 以 1600×900 PNG 渲染导出并按内容命名归档（芯片结构/Davinci Core 总览/Cube/Vector/Scalar/MTE Buffer/指令队列/EventSync/数据通路/卷积数据流×2/流水线同步表/流水线重叠时间轴）。
+- **[create]** `raw/docs/davinci-chip-arch-wiki-content.png` — WIKI《芯片架构》全页截图裁剪版（去左侧导航树/顶栏，保留正文五张架构图）。
+- **方法记录**: 本机 Read 工具图片通道被 403 拦截、浏览器代理模型不支持图像解析，改用 PowerPoint COM 渲染 WMF 矢量图 + Windows WinRT OCR（zh-Hans-CN）提取图内标注；OCR 输出存 `pptx_imgs/ocr_main.txt`（工作区临时，未入库）。
+
+## [2026-11-26] ingest | 达芬奇（Davinci）芯片架构知识入库（PPTX + 内部 WIKI《芯片架构》）
+- **[create]** `wiki/05_fact/davinci_core_architecture.md` — Davinci 架构 = AICore 架构（Cube/Vector/Scalar 三计算单元、L1/L0A/L0B/L0C/UB/SB 存储层次与访问粒度、MTE/BIU 搬运、五类 PIPE 流水线、barrier/set_flag/wait_flag 同步机制、Cube 数据类型组合），并沉淀芯片级事实（DDie=计算Die / UDie=IO Die、STARS=TS、计算资源 AIC/AIV/AICPU 与搬运资源 SDMA/PCIEDMA/UBDMA/CCU）；面向训练调优提炼约束（UB 32B 对齐、Scalar 不可直访 DDR/HBM、img2col 源须在 L1、L0C→UB 须经 Vector 中转、大 Cube 小网络效率受限）。
+- **[create]** `raw/docs/2026-11-26-davinci-core-architecture-sources.md` — PPTX《Davinci基本架构讲解.pptx》31 页文本+备注全量提取 + WIKI 页要点。
+- **[create]** `raw/docs/davinci-chip-arch-wiki-fullpage.png` — WIKI《芯片架构》页全页截图（含 DavidV100/V120 芯片架构、David Die、Davinci AI Core、Union Die 五张架构图，图主导型页面）。
+- **index 挂载**: 根 index.md 05_fact 分类及"最近更新"置顶各 +1 链接；05_fact/index.md 已归档列表 +1 并刷新 last_updated=2026-11-26。
+- **来源**: D:\O1培训材料\ForA5Skill\Davinci基本架构讲解.pptx；https://wiki.huawei.com/domains/195528/wiki/415892/WIKI2026090712737976（集合通信知识库/HCCL/通信模式详解/芯片架构，蔡鑫 2026-09-07 创建）。
+
 ## [2026-11-24] fix | 死链补页（8 新建 + 2 改链）+ 两处矛盾按源码口径裁决
 - **决策依据**（用户裁决）：矛盾以源码为准；死链能补页则补页。
 - **矛盾裁决 1（AIV 训练适用性）**：`operations/a5-communication-tuning.md:202` 原"EP≥64 时考虑 AIV 模式"改为源码口径——AIV 仅对称拓扑推理、不支持多通信域同配 AIV、训练不优先，并加链接至 hccl_sw_hw_principles。
@@ -61,7 +173,7 @@
 - **[create]** `wiki/05_fact/npu_supernode_bandwidth_methodology.md` — 供通信性能分析与 benchmark 解读复用
 
 ## [2026-11-10] ingest-fact+tuning | Ascend A5 NDA/NDR 设备直驱 RDMA 通信架构与调优
-- **来源**: 华为内部社区 CANN SHMEM NDA 技术系列上下篇笔记（`D:\O1培训材料\ForA5Skill\CANN_SHMEM_NDA_下篇_AIV直驱RDMA_核心要点笔记.md`），已归档至 `raw/docs/CANN_SHMEM_NDA_核心要点笔记.md`（含 `rdma-vs-tcpip-diagram.svg`、`rdma-vs-roce-diagram.svg`）。
+- **来源**: 社区 CANN SHMEM NDA 技术系列上下篇笔记（`D:\O1培训材料\ForA5Skill\CANN_SHMEM_NDA_下篇_AIV直驱RDMA_核心要点笔记.md`），已归档至 `raw/docs/CANN_SHMEM_NDA_核心要点笔记.md`（含 `rdma-vs-tcpip-diagram.svg`、`rdma-vs-roce-diagram.svg`）。
 - **提取点 1**: 厘清 NDR（数据直达、Host 组织提交）与 NDA（AIV 在 Kernel 内完成目标选择、WQE 构造、QP 选择、Doorbell 提交与完成管理）的控制路径差异，及与 NVIDIA GPUDirect/GDAKI 的类比关系；沉淀分层架构（Host 控制面 / AIV 数据面 / Backend Lowering）、编程模型四对象与 XSCALE/HNS_1825/IN_DIE 后端能力矩阵（Aggregate 仅 XSCALE+IN_DIE、RDMA Atomic 仅 XSCALE）。
 - **提取点 2**: 归档 RDMA/RoCE 基础事实：零拷贝 + Kernel Bypass 的性能来源（同集群 RoCE ~1–2 μs）、RDMA ≠ 单纯 DMA 的四层硬件依赖、RoCE v2（UDP 4791）依赖无损以太网（PFC/ECN）、QP 独立排序域语义。
 - **提取点 3**: 提炼异步三段式（Issue Early → Compute in Between → Complete on Dependency）、完成语义四原语（Fence/Quiet/Sync/Barrier）与三种提交模式对比（Single-QP/Multi-QP/Aggregate），以及五类瓶颈（Host/Issue/Submission/Bandwidth/Dependency-bound）→ 优化方向映射和渐进式调优路径（先通用 NBI+Quiet，再按 Profiling 逐层引入 QP-specific 与 Aggregate）。

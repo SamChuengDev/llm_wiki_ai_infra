@@ -2,7 +2,7 @@
 title: "Fact: Ascend A5 NDA/NDR 设备直驱 RDMA 通信架构 (CANN SHMEM)"
 tags: [status/stable, category/fact, domain/comm, hardware/a5]
 last_updated: 2026-11-10
-source: 华为内部社区《Ascend 950 代际，从数据直达到设备直驱》+《AIV 直驱 RDMA 的技术路径与实践》(jx.huawei.com)，笔记归档 raw/docs/CANN_SHMEM_NDA_核心要点笔记.md，代码仓 https://gitcode.com/cann/shmem
+source: 社区《Ascend 950 代际，从数据直达到设备直驱》+《AIV 直驱 RDMA 的技术路径与实践》(jx.huawei.com)，笔记归档 raw/docs/CANN_SHMEM_NDA_核心要点笔记.md，代码仓 https://gitcode.com/cann/shmem
 confidence: high
 status: active
 open_questions:

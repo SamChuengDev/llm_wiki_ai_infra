@@ -213,3 +213,8 @@ source: ["migrated from ascend-llm-wiki"]
 - SIMT 介绍 WIKI：https://wiki.huawei.com/domains/122009/wiki/232464/WIKI202505276952356
 - A5 算子开发赋能-丁梓原-00943489-20260427.pptx
 - A5 算子新特性分享.pptx（作者：黄源）
+
+## 关联知识点
+
+- [[../troubleshooting/a5-kernel-issues|A5 算子开发常见问题与坑点]]（开发踩坑速查）
+- [[../../05_fact/davinci_core_architecture|达芬奇芯片架构知识]]（Cube/Vector/MTE 硬件底座）

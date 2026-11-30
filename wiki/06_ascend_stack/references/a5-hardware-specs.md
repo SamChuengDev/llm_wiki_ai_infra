@@ -108,14 +108,15 @@ source: ["migrated from ascend-llm-wiki"]
 | 算力 | 31.1P @ FP16，显存 6.2TB |
 | Scale-Up | 64 模组全互联，带宽 1.2TB/s |
 | Scale-Out | 400Gb/s RoCE |
-| Host CPU | 16 × X86 CPU (AMD 9A75) |
-| Host 内存 | 192 × DDR5（64GB/96GB，6400MHz） |
-| IO 扩展 | 16 × DPU 卡，32 × NVMe SSD |
-| 组成 | 16 个计算节点（各含 X86+1DPU+2NVMe+4NPU）+ 6 个 2OU UB 总线节点（64 卡单柜）；128 卡双柜方案为每柜 12 个 1OU 总线节点，详见 [[architecture/dayu-supernode-topology]] |
-| NPU 端口 | PCIe 5.0 X16（4 个 UB 端口）；UB：12 个 UB 端口连接总线节点（CLOS 组网，D-D 带宽 1.2TB/s） |
+| Host CPU | 16 × AMD Turin-9A75-64C（每计算节点 1 颗，V0.2 校准） |
+| Host 内存 | 8×DIMM/节点（64GB/96GB-6400 RDIMM），128 条/柜（2026-11-30 以 V0.2 PPT 为准；飞书 192 条/柜不采信） |
+| IO 扩展 | 16 × DPU 卡（BF3 或 DPU3.1），32 × NVMe SSD（2 U.2/节点） |
+| 组成 | 16 个计算节点（各含 Turin CPU+1DPU+2NVMe+4NPU+2×1825）+ 6 个 2OU UB 总线节点（64 卡单柜）；128 卡双柜方案为**每柜 8 个 1OU 总线节点（V0.2 校准，旧版 12 节点已废弃）**，详见 [[architecture/dayu-supernode-topology]] |
+| NPU 端口 | PCIe 5.0 X16（4 个 UB 端口）；UB：12 个 UB 端口连接总线节点（CLOS 组网，D-D 带宽 1.2TB/s）；128 卡方案 NPU 8 口、800GB/s |
 | 扩展 | 可扩展支持 K 级超节点 |
+| 供电 | 2×PowerShelf（最大 4），12×PSU N+1 冗余（单 PSU 5.5KW），120KW 集中供电（V0.2 新增） |
 
-> 2026-11-17 更新：依据《950DT大禹配置-64卡与128卡方案》（proposal 快照），64 卡单柜为 **6 个总线节点**；本页早期版本的"12 个 UB 总线节点"对应 128 卡方案的单柜形态。两方案计算节点配置相同。
+> 2026-11-30 校准：依据《950DT大禹硬件方案介绍-V0.2》，128 卡并柜方案单柜为 **8 个 1OU 总线节点、NPU 8 口、800GB/s 全互联、灵衢 800G AOC 128 个/柜**；2026-11-17 旧版 proposal 记录的"12 个 1OU 总线节点/NPU 12 口/光模块 384 个"已降为历史方案。两方案计算节点配置相同。
 
 ### 3.5 A3 384 超节点（对比参考）
 
@@ -174,3 +175,11 @@ source: ["migrated from ascend-llm-wiki"]
 
 - A2&A3&A5 硬件介绍_v1.0.pptx
 - A5 算子新特性分享.pptx（作者：黄源）
+- 950DT大禹硬件方案介绍-V0.2.pptx（2026-11-30 大禹方案校准）
+
+## 关联知识点
+
+- [[wiki/05_fact/ascend_hardware_generations_comparison|Fact: 昇腾硬件全代际对比（910B→950DT）]]（芯片对比与全机型组网全景）
+- [[wiki/05_fact/ubx_950pr_hardware_specs|Fact: 950PR UBX 机型硬件规格与组网架构]]
+- [[wiki/05_fact/npu_supernode_bandwidth_methodology|NPU 超节点带宽计算口径与方法论]]（带宽口径换算）
+- [[wiki/06_ascend_stack/architecture/dayu-supernode-topology|大禹超节点架构]]（大禹 BOM/拓扑视角）
