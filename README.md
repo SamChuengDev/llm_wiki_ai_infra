@@ -53,3 +53,9 @@ chmod +x sync_workflows.sh
 ./sync_workflows.sh
 ```
 *执行上述脚本后，底层引擎会把最新的提取流推送到 `~/.gemini/antigravity/global_workflows/` 下。无需重启，轻敲 `/` 即可立刻唤醒 `Ingest Bugfix` 等命令。由于是硬拷贝，未来如果您微调了规则，需要重新执行一次该脚本。*
+
+## 多 Agent 技能
+
+`.agents/skills/` 包含 6 个 `ai-infra-*` 标准技能：query-wiki、lint-wiki、ingest-bugfix、ingest-precision、ingest-tuning、ingest-fact。安装时实体复制到各工具技能目录：Codex `~/.codex/skills/`、WorkBuddy `~/.workbuddy/skills/`、Trae `~/.trae/skills/`、Trae 国内版 `~/.trae-cn/skills/`、Antigravity `~/.gemini/antigravity/skills/`。Antigravity 另保留原有全局工作流入口。
+
+每次查询前先检查本地改动，再 `git pull --ff-only`；更新失败必须说明，禁止覆盖本地改动。更新后读取 index、近期 log 和相关页面，不能仅用已安装技能中的参考快照。查询默认只读，入库/维护时才回写。
